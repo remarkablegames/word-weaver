@@ -8,7 +8,7 @@
 [![test](https://github.com/remarkablegames/vite-react-tailwind-template/actions/workflows/test.yml/badge.svg)](https://github.com/remarkablegames/vite-react-tailwind-template/actions/workflows/test.yml)
 [![codecov](https://codecov.io/gh/remarkablegames/vite-react-tailwind-template/graph/badge.svg?token=DEr2eVeqdz)](https://codecov.io/gh/remarkablegames/vite-react-tailwind-template)
 
-⚡ Vite React Tailwind Template
+🧵 **Word Weaver** is a word puzzle where you make as many valid words as they can from a set of letters.
 
 Play in your browser:
 
