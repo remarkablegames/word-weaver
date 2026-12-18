@@ -1,7 +1,7 @@
 {
   "name": "Word Weaver",
   "short_name": "Word Weaver",
-  "description": "Word Weaver",
+  "description": "🧵 Word Weaver is a word puzzle where you make as many valid words as they can from a set of letters.",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#ffffff",
