@@ -1,6 +1,6 @@
 import { Button } from 'src/components/Button';
 import { Icon } from 'src/components/Icon';
-import type { GameResult } from 'src/types/game';
+import type { GameResult } from 'src/types';
 
 export interface ResultsPanelProps extends GameResult {
   bestScore: number;

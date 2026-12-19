@@ -1,4 +1,4 @@
-import type { Message, MessageTone } from 'src/types/game';
+import type { Message, MessageTone } from 'src/types';
 
 export interface NextMessage {
   message: Message;

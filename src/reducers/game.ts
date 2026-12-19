@@ -3,7 +3,7 @@ import {
   MIN_WORD_LENGTH,
   NEW_LETTERS_PENALTY_MS,
 } from 'src/constants';
-import type { GameStatus, Message, Puzzle } from 'src/types/game';
+import type { GameStatus, Message, Puzzle } from 'src/types';
 import { getNextMomentumBonus, getWordTimeBonusMs } from 'src/utils/game';
 import {
   addLetterToInput,

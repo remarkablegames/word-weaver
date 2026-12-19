@@ -1,4 +1,4 @@
-import type { Difficulty } from 'src/types/game';
+import type { Difficulty } from 'src/types';
 
 export const GAME_DURATION_MS = 30 * 1000;
 export const FINAL_STRETCH_MS = 10 * 1000;

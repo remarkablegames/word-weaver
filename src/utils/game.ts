@@ -6,7 +6,7 @@ import {
   PANGRAM_TIME_BONUS_MS,
   WORD_TIME_BONUS_MS,
 } from 'src/constants';
-import type { GameStatus } from 'src/types/game';
+import type { GameStatus } from 'src/types';
 
 export function getNextMomentumBonus(chain: number) {
   return Math.min(chain, MAX_MOMENTUM_BONUS);

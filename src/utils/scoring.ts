@@ -3,7 +3,7 @@ import {
   MIN_WORD_LENGTH,
   PANGRAM_BONUS,
 } from 'src/constants';
-import type { Difficulty } from 'src/types/game';
+import type { Difficulty } from 'src/types';
 
 export function isPangram(word: string, letters: string) {
   return Array.from(letters).every((letter) => word.includes(letter));

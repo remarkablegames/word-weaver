@@ -1,5 +1,5 @@
 import { MIN_WORD_LENGTH } from 'src/constants';
-import type { LedgerEntry, Puzzle } from 'src/types/game';
+import type { LedgerEntry, Puzzle } from 'src/types';
 
 import { isPangram, scoreWord } from './scoring';
 

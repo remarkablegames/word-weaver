@@ -1,4 +1,4 @@
-import type { LedgerEntry } from 'src/types/game';
+import type { LedgerEntry } from 'src/types';
 
 export interface WordLedgerProps {
   title: string;

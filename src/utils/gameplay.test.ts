@@ -1,4 +1,4 @@
-import type { Puzzle } from 'src/types/game';
+import type { Puzzle } from 'src/types';
 
 import {
   addLetterToInput,

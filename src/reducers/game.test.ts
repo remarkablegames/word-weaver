@@ -1,4 +1,4 @@
-import type { Puzzle } from 'src/types/game';
+import type { Puzzle } from 'src/types';
 import { getInitialLetterOrder } from 'src/utils/gameplay';
 
 import { createGameState, gameReducer } from './game';
