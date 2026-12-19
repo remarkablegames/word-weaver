@@ -227,6 +227,27 @@ describe('useGame', () => {
     expect(result.current.remainingMs).toBe(17000);
   });
 
+  it('does not reuse any puzzle already seen in the round', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    const { result } = renderHook(() => useGame());
+
+    act(() => {
+      result.current.start();
+    });
+
+    const puzzleIds = [result.current.puzzle.id];
+
+    for (let index = 0; index < 5; index += 1) {
+      act(() => {
+        result.current.newLetters();
+      });
+      puzzleIds.push(result.current.puzzle.id);
+    }
+
+    expect(new Set(puzzleIds).size).toBe(puzzleIds.length);
+    expect(result.current.remainingMs).toBe(10000);
+  });
+
   it('finishes when the new-letters penalty reaches zero', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0);
     const { result } = renderHook(() => useGame());

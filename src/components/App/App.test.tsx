@@ -233,6 +233,10 @@ describe('App', () => {
     vi.setSystemTime(new Date('2026-01-01T00:00:00Z'));
     vi.spyOn(Math, 'random').mockReturnValue(0);
     const nextPuzzle = pickNewLettersPuzzle(PUZZLES, FIRST_PUZZLE, () => 0);
+    const thirdPuzzle = pickNewLettersPuzzle(PUZZLES, nextPuzzle, () => 0, [
+      FIRST_PUZZLE.id,
+      nextPuzzle.id,
+    ]);
     render(<App />);
 
     fireEvent.click(screen.getByRole('button', { name: 'Start game' }));
@@ -251,6 +255,17 @@ describe('App', () => {
       screen.getByRole('timer', { name: 'Time remaining' }),
     ).toHaveTextContent('0:16');
 
+    fireEvent.keyDown(window, { key: ' ' });
+
+    expect(
+      screen.getByRole('heading', {
+        name: `Puzzle No. ${String(thirdPuzzle.id).padStart(2, '0')}`,
+      }),
+    ).toBeVisible();
+    expect(
+      screen.getByRole('timer', { name: 'Time remaining' }),
+    ).toHaveTextContent('0:12');
+
     const newLettersButton = screen.getByRole('button', {
       name: 'New letters −4s',
     });
@@ -259,12 +274,12 @@ describe('App', () => {
 
     expect(
       screen.getByRole('heading', {
-        name: `Puzzle No. ${String(nextPuzzle.id).padStart(2, '0')}`,
+        name: `Puzzle No. ${String(thirdPuzzle.id).padStart(2, '0')}`,
       }),
     ).toBeVisible();
     expect(
       screen.getByRole('timer', { name: 'Time remaining' }),
-    ).toHaveTextContent('0:16');
+    ).toHaveTextContent('0:12');
   });
 
   it('announces warnings and finishes when the clock reaches zero', () => {

@@ -54,6 +54,7 @@ export function useGame() {
     remaining: GAME_DURATION_MS,
   });
   const appliedTimeAdjustmentRef = useRef(0);
+  const usedPuzzleIdsRef = useRef<number[]>([]);
 
   const { bestScore, game: state } = gameState;
   const puzzle = PUZZLES[state.puzzleId - 1];
@@ -138,6 +139,7 @@ export function useGame() {
         : pickRandomPuzzle(PUZZLES, Math.random, puzzle.id);
 
     appliedTimeAdjustmentRef.current = 0;
+    usedPuzzleIdsRef.current = [nextPuzzle.id];
     timerRef.current.remaining = GAME_DURATION_MS;
     setRemainingMs(GAME_DURATION_MS);
     dispatch({ type: 'start', puzzle: nextPuzzle, bestScore });
@@ -164,9 +166,20 @@ export function useGame() {
   };
 
   const newLetters = () => {
+    if (state.status !== 'running') {
+      return;
+    }
+
+    const nextPuzzle = pickNewLettersPuzzle(
+      PUZZLES,
+      puzzle,
+      Math.random,
+      usedPuzzleIdsRef.current,
+    );
+    usedPuzzleIdsRef.current.push(nextPuzzle.id);
     dispatch({
       type: 'newLetters',
-      puzzle: pickNewLettersPuzzle(PUZZLES, puzzle),
+      puzzle: nextPuzzle,
     });
   };
 

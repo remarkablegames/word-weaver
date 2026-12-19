@@ -65,6 +65,20 @@ describe('pickNewLettersPuzzle', () => {
     expect(pickNewLettersPuzzle(PUZZLES, DEEP_B, () => 0)).toBe(DEEP_A);
   });
 
+  it('avoids every puzzle already used in the round', () => {
+    expect(
+      pickNewLettersPuzzle(PUZZLES, LIGHT_A, () => 0, [LIGHT_A.id, LIGHT_B.id]),
+    ).toBe(LIGHT_C);
+
+    expect(
+      pickNewLettersPuzzle(PUZZLES, LIGHT_A, () => 0, [
+        LIGHT_A.id,
+        LIGHT_B.id,
+        LIGHT_C.id,
+      ]),
+    ).toBe(LIGHT_B);
+  });
+
   it('falls back to all puzzles when the tier is empty', () => {
     expect(pickNewLettersPuzzle([STANDARD_A], LIGHT_A, () => 0)).toBe(
       STANDARD_A,
