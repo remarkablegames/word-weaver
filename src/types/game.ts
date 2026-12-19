@@ -1,4 +1,4 @@
-export type Difficulty = 'light' | 'standard' | 'deep';
+export type Difficulty = 'easy' | 'normal' | 'hard';
 export type MessageTone = 'success' | 'error' | 'info';
 export type GameStatus = 'idle' | 'running' | 'finished';
 

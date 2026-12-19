@@ -17,14 +17,14 @@ export function scoreWord(word: string, letters: string) {
 
 export function getDifficulty(answerCount: number): Difficulty {
   if (answerCount <= 54) {
-    return 'light';
+    return 'easy';
   }
 
   if (answerCount <= 89) {
-    return 'standard';
+    return 'normal';
   }
 
-  return 'deep';
+  return 'hard';
 }
 
 export function getDifficultyLabel(answerCount: number) {

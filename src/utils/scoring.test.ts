@@ -24,17 +24,17 @@ describe('scoring', () => {
   });
 
   it('classifies difficulty by answer count', () => {
-    expect(getDifficulty(54)).toBe('light');
-    expect(getDifficulty(55)).toBe('standard');
-    expect(getDifficulty(89)).toBe('standard');
-    expect(getDifficulty(90)).toBe('deep');
+    expect(getDifficulty(54)).toBe('easy');
+    expect(getDifficulty(55)).toBe('normal');
+    expect(getDifficulty(89)).toBe('normal');
+    expect(getDifficulty(90)).toBe('hard');
     expect(DIFFICULTY_LABELS).toEqual({
-      light: 'Light',
-      standard: 'Standard',
-      deep: 'Deep',
+      easy: 'Easy',
+      normal: 'Normal',
+      hard: 'Hard',
     });
-    expect(getDifficultyLabel(30)).toBe('Light');
-    expect(getDifficultyLabel(60)).toBe('Standard');
-    expect(getDifficultyLabel(120)).toBe('Deep');
+    expect(getDifficultyLabel(30)).toBe('Easy');
+    expect(getDifficultyLabel(60)).toBe('Normal');
+    expect(getDifficultyLabel(120)).toBe('Hard');
   });
 });

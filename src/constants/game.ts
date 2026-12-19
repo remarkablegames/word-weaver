@@ -12,7 +12,7 @@ export const MIN_WORD_LENGTH = 3;
 export const PANGRAM_BONUS = 3;
 
 export const DIFFICULTY_LABELS: Record<Difficulty, string> = {
-  light: 'Light',
-  standard: 'Standard',
-  deep: 'Deep',
+  easy: 'Easy',
+  normal: 'Normal',
+  hard: 'Hard',
 };
