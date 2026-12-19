@@ -4,6 +4,7 @@
   "version": "1.0.0-alpha",
   "scripts": {
     "build": "tsc && vite build",
+    "generate:puzzles": "node scripts/generate-puzzles.mts",
     "lint": "eslint .",
     "lint:fix": "npm run lint -- --fix",
     "lint:tsc": "tsc --project tsconfig.app.json",

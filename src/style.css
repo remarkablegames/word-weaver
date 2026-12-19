@@ -1,1 +1,85 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/newsreader';
+@import '@fontsource-variable/newsreader/wght-italic.css';
+
+@theme {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-serif: 'Newsreader Variable', ui-serif, Georgia, serif;
+
+  --color-paper: #f5efe3;
+  --color-paper-raised: #fbf7ed;
+  --color-night: #171614;
+  --color-night-raised: #211f1c;
+  --color-ink: #1d1a15;
+  --color-ink-muted: #6c6254;
+  --color-cream: #f0e8d8;
+  --color-cream-muted: #a79c89;
+  --color-rule: #d7cbb7;
+  --color-rule-dark: #38342d;
+  --color-accent: #c84321;
+  --color-accent-bright: #f17850;
+  --color-on-accent: #fff8ee;
+  --color-positive: #2e6b48;
+  --color-positive-dark: #8bcfa6;
+
+  --animate-shake: shake 0.36s ease-in-out;
+  --animate-rise: rise 0.24s ease-out;
+
+  @keyframes shake {
+    0%,
+    100% {
+      transform: translateX(0);
+    }
+    20% {
+      transform: translateX(-6px);
+    }
+    40% {
+      transform: translateX(5px);
+    }
+    60% {
+      transform: translateX(-3px);
+    }
+    80% {
+      transform: translateX(2px);
+    }
+  }
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    html {
+      color-scheme: dark;
+    }
+  }
+
+  body {
+    min-width: 20rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,1 @@
+export { HowToPlayDialog } from './HowToPlayDialog';

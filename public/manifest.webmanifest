@@ -4,9 +4,8 @@
   "description": "🧵 Word Weaver is a word puzzle where you make as many valid words as they can from a set of letters.",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#ffffff",
-  "orientation": "portrait-primary",
+  "background_color": "#f5efe3",
+  "theme_color": "#c84321",
   "icons": [
     {
       "src": "logo.svg",

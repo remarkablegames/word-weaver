@@ -3,10 +3,23 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="theme-color" content="#ffffff" />
-    <meta name="description" content="🧵 Word Weaver is a word puzzle where you make as many valid words as they can from a set of letters." />
+    <meta
+      name="theme-color"
+      content="#f5efe3"
+      media="(prefers-color-scheme: light)"
+    />
+    <meta
+      name="theme-color"
+      content="#171614"
+      media="(prefers-color-scheme: dark)"
+    />
+    <meta
+      name="description"
+      content="🧵 Word Weaver is a word puzzle where you make as many valid words as they can from a set of letters."
+    />
     <meta
       property="og:image"
       content="https://remarkablegames.org/word-weaver/logo512.png"
@@ -17,9 +30,11 @@
     <link rel="stylesheet" href="src/style.css" />
     <title>Word Weaver | remarkablegames</title>
   </head>
-  <body class="flex min-h-screen min-w-80 place-items-center dark:bg-slate-900">
+  <body
+    class="bg-paper text-ink dark:bg-night dark:text-cream min-w-80 font-sans antialiased"
+  >
     <noscript>You need to enable JavaScript to play this game.</noscript>
-    <div class="mx-auto" id="root"></div>
+    <div id="root"></div>
     <script type="module" src="src/main.tsx"></script>
   </body>
 </html>

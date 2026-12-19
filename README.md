@@ -104,10 +104,10 @@ Regenerate the puzzle deck with:
 npm run generate:puzzles
 ```
 
-Pass `--source` and `--popular` to use local files:
+Pass `--source`, `--popular`, and `--blocklist` to use local files:
 
 ```sh
-npm run generate:puzzles --source <enable1.txt> --popular <popular.txt>
+npm run generate:puzzles --source <enable1.txt> --popular <popular.txt> --blocklist <blocked-words.txt>
 ```
 
 ## License
