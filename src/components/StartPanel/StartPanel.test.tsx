@@ -21,7 +21,6 @@ describe('StartPanel', () => {
     expect(screen.getByText('Personal best')).toBeVisible();
     expect(screen.getByText('9')).toBeVisible();
     expect(screen.getByText(/Find five words/)).toBeVisible();
-    expect(screen.getByText(/no pause/)).toBeVisible();
 
     await user.click(screen.getByRole('button', { name: 'Start game' }));
     expect(onStart).toHaveBeenCalledTimes(1);

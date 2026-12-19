@@ -276,11 +276,11 @@ describe('App', () => {
       screen.getByRole('timer', { name: 'Time remaining' }),
     ).toHaveTextContent('0:50');
 
-    const helpButton = screen.getByRole('button', { name: 'How to play' });
+    const helpButton = screen.getByRole('button', { name: 'Instructions' });
     helpButton.focus();
     fireEvent.click(helpButton);
 
-    expect(screen.getByRole('dialog', { name: 'How to play' })).toBeVisible();
+    expect(screen.getByRole('dialog', { name: 'Instructions' })).toBeVisible();
     expect(screen.getByRole('dialog')).toHaveFocus();
 
     fireEvent.keyDown(window, { key: 'c' });

@@ -16,7 +16,7 @@ describe('Header', () => {
       screen.getByText('Arrange the letters. Every word counts.'),
     ).toBeVisible();
 
-    await user.click(screen.getByRole('button', { name: 'How to play' }));
+    await user.click(screen.getByRole('button', { name: 'Instructions' }));
     expect(onOpenHelp).toHaveBeenCalledTimes(1);
   });
 });

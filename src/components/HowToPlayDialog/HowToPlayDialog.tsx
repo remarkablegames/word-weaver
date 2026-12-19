@@ -6,7 +6,7 @@ export interface HowToPlayDialogProps {
 
 export function HowToPlayDialog({ onClose }: HowToPlayDialogProps) {
   return (
-    <Dialog onClose={onClose} title="How to play">
+    <Dialog onClose={onClose} title="Instructions">
       <div className="space-y-5 text-base leading-relaxed">
         <p>
           Weave as many words as you can from seven letters in one minute. Each

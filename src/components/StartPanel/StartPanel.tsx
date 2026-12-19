@@ -22,8 +22,8 @@ export function StartPanel({ bestScore, onStart }: StartPanelProps) {
         Sixty seconds. Multiple puzzles.
       </h3>
       <p className="text-ink-muted dark:text-cream-muted mt-4 max-w-lg text-base leading-relaxed">
-        Find five words to clear a puzzle and move to a harder one. The clock
-        keeps running — no pause, no second chances.
+        Find five words to clear a puzzle and move to a harder one. How far can
+        you go?
       </p>
 
       <dl className="border-rule dark:border-rule-dark mt-6 flex flex-wrap gap-x-10 gap-y-4 border-y py-4">

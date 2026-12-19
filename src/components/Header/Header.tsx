@@ -27,7 +27,7 @@ export function Header({ onOpenHelp }: HeaderProps) {
           onClick={onOpenHelp}
           type="button"
         >
-          How to play
+          Instructions
         </button>
       </div>
     </header>

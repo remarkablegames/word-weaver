@@ -9,7 +9,7 @@ describe('HowToPlayDialog', () => {
     const onClose = vi.fn();
     render(<HowToPlayDialog onClose={onClose} />);
 
-    expect(screen.getByRole('dialog', { name: 'How to play' })).toBeVisible();
+    expect(screen.getByRole('dialog', { name: 'Instructions' })).toBeVisible();
     expect(screen.getByText(/seven letters in one minute/)).toBeVisible();
     expect(screen.getByText('Scoring')).toBeVisible();
     expect(screen.getByText('Game')).toBeVisible();
