@@ -1,3 +1,4 @@
+import { Button } from 'src/components/Button';
 import { Icon } from 'src/components/Icon';
 import type { Message, MessageTone } from 'src/types/game';
 
@@ -18,9 +19,6 @@ const STATUS_TONES: Record<MessageTone, string> = {
   info: 'text-ink-muted dark:text-cream-muted',
   success: 'text-positive dark:text-positive-dark',
 };
-
-const SECONDARY_BUTTON =
-  'inline-flex items-center justify-center gap-1.5 rounded-sm border border-ink/20 px-3 py-2.5 text-sm font-medium transition-colors hover:border-ink hover:bg-paper-raised disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-ink/20 disabled:hover:bg-transparent dark:border-cream/20 dark:hover:border-cream dark:hover:bg-night-raised dark:disabled:hover:border-cream/20 dark:disabled:hover:bg-transparent';
 
 export function WordBuilder({
   input,
@@ -120,43 +118,33 @@ export function WordBuilder({
 
       <div className="mt-6 flex flex-col gap-3">
         <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-          <button
-            className="border-ink bg-ink text-paper hover:border-accent hover:bg-accent hover:text-on-accent disabled:border-rule disabled:text-ink-muted/70 disabled:hover:border-rule disabled:hover:text-ink-muted/70 dark:border-cream dark:bg-cream dark:text-night dark:hover:border-accent-bright dark:hover:bg-accent-bright dark:hover:text-night dark:disabled:border-rule-dark dark:disabled:text-cream-muted/60 dark:disabled:hover:border-rule-dark dark:disabled:hover:text-cream-muted/60 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-sm border px-6 py-3 text-sm font-semibold tracking-[0.14em] uppercase transition-colors disabled:cursor-not-allowed disabled:bg-transparent disabled:hover:bg-transparent sm:w-auto dark:disabled:bg-transparent dark:disabled:hover:bg-transparent"
+          <Button
+            variant="primary"
             disabled={!hasInput}
             onClick={onSubmit}
-            type="button"
+            className="w-full sm:w-auto"
           >
             Add word
             <Icon name="arrowRight" />
-          </button>
+          </Button>
 
           <div className="grid grid-cols-3 gap-2 sm:flex sm:gap-2">
-            <button
-              className={SECONDARY_BUTTON + ' cursor-pointer'}
-              disabled={!hasInput}
-              onClick={onClear}
-              type="button"
-            >
+            <Button variant="secondary" disabled={!hasInput} onClick={onClear}>
               Clear
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="secondary"
               aria-label="Undo last letter"
-              className={SECONDARY_BUTTON + ' cursor-pointer'}
               disabled={!hasInput}
               onClick={onBackspace}
-              type="button"
             >
               <Icon name="backspace" />
               Undo
-            </button>
-            <button
-              className={SECONDARY_BUTTON + ' cursor-pointer'}
-              onClick={onShuffle}
-              type="button"
-            >
+            </Button>
+            <Button variant="secondary" onClick={onShuffle}>
               <Icon name="shuffle" />
               Shuffle
-            </button>
+            </Button>
           </div>
         </div>
       </div>

@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef } from 'react';
+import { Button } from 'src/components/Button';
 import { Icon } from 'src/components/Icon';
 
 const FOCUSABLE_SELECTOR =
@@ -86,14 +87,14 @@ export function Dialog({ children, onClose, title }: DialogProps) {
           >
             {title}
           </h2>
-          <button
+          <Button
+            variant="icon"
             aria-label="Close dialog"
-            className="text-ink-muted hover:bg-rule/60 hover:text-ink dark:text-cream-muted dark:hover:bg-rule-dark/60 dark:hover:text-cream mt-0.5 -mr-1 cursor-pointer rounded-full p-1.5 transition-colors"
             onClick={onClose}
-            type="button"
+            className="mt-0.5 -mr-1"
           >
             <Icon name="close" className="size-5" />
-          </button>
+          </Button>
         </div>
         <div className="px-5 py-5 sm:px-6">{children}</div>
       </div>

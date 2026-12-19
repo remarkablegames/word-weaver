@@ -1,3 +1,4 @@
+import { Button } from 'src/components/Button';
 import { Icon } from 'src/components/Icon';
 import { formatClock, GAME_DURATION_MS } from 'src/utils/game';
 
@@ -45,14 +46,10 @@ export function StartPanel({ bestScore, onStart }: StartPanelProps) {
         </div>
       </dl>
 
-      <button
-        className="border-ink bg-ink text-paper hover:border-accent hover:bg-accent hover:text-on-accent dark:border-cream dark:bg-cream dark:text-night dark:hover:border-accent-bright dark:hover:bg-accent-bright dark:hover:text-night mt-6 inline-flex cursor-pointer items-center justify-center gap-2 rounded-sm border px-6 py-3 text-sm font-semibold tracking-[0.14em] uppercase transition-colors"
-        onClick={onStart}
-        type="button"
-      >
+      <Button variant="primary" onClick={onStart} className="mt-6 sm:w-auto">
         Start game
         <Icon name="play" />
-      </button>
+      </Button>
     </section>
   );
 }

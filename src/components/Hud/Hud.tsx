@@ -1,3 +1,4 @@
+import { Button } from 'src/components/Button';
 import { Icon } from 'src/components/Icon';
 import {
   formatClock,
@@ -88,14 +89,10 @@ export function Hud({
             {stageWords} / {STAGE_WORD_GOAL} words to next puzzle
           </span>
         </p>
-        <button
-          className="text-ink-muted hover:text-accent dark:text-cream-muted dark:hover:text-accent-bright inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-2 text-sm font-medium transition-colors"
-          onClick={onEnd}
-          type="button"
-        >
+        <Button variant="ghost" onClick={onEnd}>
           <Icon name="stop" />
           End game
-        </button>
+        </Button>
       </div>
     </section>
   );
