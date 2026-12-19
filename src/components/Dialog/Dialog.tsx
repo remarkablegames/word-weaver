@@ -88,7 +88,7 @@ export function Dialog({ children, onClose, title }: DialogProps) {
           </h2>
           <button
             aria-label="Close dialog"
-            className="text-ink-muted hover:bg-rule/60 hover:text-ink dark:text-cream-muted dark:hover:bg-rule-dark/60 dark:hover:text-cream mt-0.5 -mr-1 rounded-full p-1.5 transition-colors"
+            className="text-ink-muted hover:bg-rule/60 hover:text-ink dark:text-cream-muted dark:hover:bg-rule-dark/60 dark:hover:text-cream mt-0.5 -mr-1 cursor-pointer rounded-full p-1.5 transition-colors"
             onClick={onClose}
             type="button"
           >

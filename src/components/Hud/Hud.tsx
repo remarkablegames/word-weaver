@@ -89,7 +89,7 @@ export function Hud({
           </span>
         </p>
         <button
-          className="text-ink-muted hover:text-accent dark:text-cream-muted dark:hover:text-accent-bright inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-sm font-medium transition-colors"
+          className="text-ink-muted hover:text-accent dark:text-cream-muted dark:hover:text-accent-bright inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-2 text-sm font-medium transition-colors"
           onClick={onEnd}
           type="button"
         >

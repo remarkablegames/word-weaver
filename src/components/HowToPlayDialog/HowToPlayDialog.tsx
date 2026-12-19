@@ -55,7 +55,7 @@ export function HowToPlayDialog({ onClose }: HowToPlayDialogProps) {
 
         <div className="border-rule dark:border-rule-dark border-t pt-4">
           <button
-            className="border-ink bg-ink text-paper hover:border-accent hover:bg-accent hover:text-on-accent dark:border-cream dark:bg-cream dark:text-night dark:hover:border-accent-bright dark:hover:bg-accent-bright dark:hover:text-night inline-flex w-full items-center justify-center rounded-sm border px-5 py-2.5 text-sm font-semibold tracking-[0.14em] uppercase transition-colors sm:w-auto"
+            className="border-ink bg-ink text-paper hover:border-accent hover:bg-accent hover:text-on-accent dark:border-cream dark:bg-cream dark:text-night dark:hover:border-accent-bright dark:hover:bg-accent-bright dark:hover:text-night inline-flex w-full cursor-pointer items-center justify-center rounded-sm border px-5 py-2.5 text-sm font-semibold tracking-[0.14em] uppercase transition-colors sm:w-auto"
             onClick={onClose}
             type="button"
           >

@@ -23,7 +23,7 @@ export function Header({ onOpenHelp }: HeaderProps) {
           </div>
         </div>
         <button
-          className="border-ink/25 hover:border-ink hover:bg-paper-raised dark:border-cream/25 dark:hover:border-cream dark:hover:bg-night-raised shrink-0 rounded-full border px-4 py-2 text-sm font-medium transition-colors"
+          className="border-ink/25 hover:border-ink hover:bg-paper-raised dark:border-cream/25 dark:hover:border-cream dark:hover:bg-night-raised shrink-0 cursor-pointer rounded-full border px-4 py-2 text-sm font-medium transition-colors"
           onClick={onOpenHelp}
           type="button"
         >

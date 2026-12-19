@@ -103,7 +103,7 @@ export function WordBuilder({
               className={`inline-flex size-14 items-center justify-center rounded-sm border-2 font-serif text-3xl leading-none font-semibold transition-all duration-150 motion-reduce:transition-none sm:size-16 sm:text-4xl lg:size-18 lg:text-5xl ${
                 used
                   ? 'border-rule text-ink-muted/45 decoration-accent/70 dark:border-rule-dark dark:text-cream-muted/45 dark:decoration-accent-bright/70 cursor-default border-dashed bg-transparent line-through decoration-2'
-                  : 'border-ink bg-ink text-paper dark:border-cream dark:bg-cream dark:text-night shadow-[3px_3px_0_0_var(--color-accent)] hover:-translate-y-0.5 hover:shadow-[5px_5px_0_0_var(--color-accent)] active:translate-y-0 active:shadow-none dark:shadow-[3px_3px_0_0_var(--color-accent-bright)] dark:hover:shadow-[5px_5px_0_0_var(--color-accent-bright)]'
+                  : 'border-ink bg-ink text-paper dark:border-cream dark:bg-cream dark:text-night cursor-pointer shadow-[3px_3px_0_0_var(--color-accent)] hover:-translate-y-0.5 hover:shadow-[5px_5px_0_0_var(--color-accent)] active:translate-y-0 active:shadow-none dark:shadow-[3px_3px_0_0_var(--color-accent-bright)] dark:hover:shadow-[5px_5px_0_0_var(--color-accent-bright)]'
               }`}
               data-letter-tile
               key={letter}
@@ -121,7 +121,7 @@ export function WordBuilder({
       <div className="mt-6 flex flex-col gap-3">
         <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
           <button
-            className="border-ink bg-ink text-paper hover:border-accent hover:bg-accent hover:text-on-accent disabled:border-rule disabled:text-ink-muted/70 disabled:hover:border-rule disabled:hover:text-ink-muted/70 dark:border-cream dark:bg-cream dark:text-night dark:hover:border-accent-bright dark:hover:bg-accent-bright dark:hover:text-night dark:disabled:border-rule-dark dark:disabled:text-cream-muted/60 dark:disabled:hover:border-rule-dark dark:disabled:hover:text-cream-muted/60 inline-flex w-full items-center justify-center gap-2 rounded-sm border px-6 py-3 text-sm font-semibold tracking-[0.14em] uppercase transition-colors disabled:cursor-not-allowed disabled:bg-transparent disabled:hover:bg-transparent sm:w-auto dark:disabled:bg-transparent dark:disabled:hover:bg-transparent"
+            className="border-ink bg-ink text-paper hover:border-accent hover:bg-accent hover:text-on-accent disabled:border-rule disabled:text-ink-muted/70 disabled:hover:border-rule disabled:hover:text-ink-muted/70 dark:border-cream dark:bg-cream dark:text-night dark:hover:border-accent-bright dark:hover:bg-accent-bright dark:hover:text-night dark:disabled:border-rule-dark dark:disabled:text-cream-muted/60 dark:disabled:hover:border-rule-dark dark:disabled:hover:text-cream-muted/60 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-sm border px-6 py-3 text-sm font-semibold tracking-[0.14em] uppercase transition-colors disabled:cursor-not-allowed disabled:bg-transparent disabled:hover:bg-transparent sm:w-auto dark:disabled:bg-transparent dark:disabled:hover:bg-transparent"
             disabled={!hasInput}
             onClick={onSubmit}
             type="button"
@@ -132,7 +132,7 @@ export function WordBuilder({
 
           <div className="grid grid-cols-3 gap-2 sm:flex sm:gap-2">
             <button
-              className={SECONDARY_BUTTON}
+              className={SECONDARY_BUTTON + ' cursor-pointer'}
               disabled={!hasInput}
               onClick={onClear}
               type="button"
@@ -141,7 +141,7 @@ export function WordBuilder({
             </button>
             <button
               aria-label="Undo last letter"
-              className={SECONDARY_BUTTON}
+              className={SECONDARY_BUTTON + ' cursor-pointer'}
               disabled={!hasInput}
               onClick={onBackspace}
               type="button"
@@ -150,7 +150,7 @@ export function WordBuilder({
               Undo
             </button>
             <button
-              className={SECONDARY_BUTTON}
+              className={SECONDARY_BUTTON + ' cursor-pointer'}
               onClick={onShuffle}
               type="button"
             >
