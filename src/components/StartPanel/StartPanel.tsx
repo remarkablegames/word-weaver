@@ -19,7 +19,7 @@ export function StartPanel({ bestScore, onStart }: StartPanelProps) {
         className="mt-2 max-w-lg font-serif text-4xl leading-[1.05] font-semibold tracking-tight sm:text-5xl"
         id="game-start-heading"
       >
-        Sixty seconds. One random puzzle.
+        Sixty seconds. Multiple puzzles.
       </h3>
       <p className="text-ink-muted dark:text-cream-muted mt-4 max-w-lg text-base leading-relaxed">
         Find five words to clear a puzzle and move to a harder one. The clock

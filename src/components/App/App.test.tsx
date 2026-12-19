@@ -53,7 +53,7 @@ describe('App', () => {
     ).toBeVisible();
     expect(
       screen.getByRole('heading', {
-        name: 'Sixty seconds. One random puzzle.',
+        name: 'Sixty seconds. Multiple puzzles.',
       }),
     ).toBeVisible();
     expect(screen.getByText(/One minute/)).toBeVisible();
