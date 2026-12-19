@@ -1,6 +1,7 @@
+import { MIN_WORD_LENGTH } from 'src/constants';
 import type { LedgerEntry, Puzzle } from 'src/types/game';
 
-import { isPangram, MIN_WORD_LENGTH, scoreWord } from './scoring';
+import { isPangram, scoreWord } from './scoring';
 
 export type AddLetterResult =
   | { ok: true; input: string }

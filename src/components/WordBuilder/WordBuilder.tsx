@@ -1,7 +1,7 @@
 import { Button } from 'src/components/Button';
 import { Icon } from 'src/components/Icon';
+import { NEW_LETTERS_PENALTY_MS } from 'src/constants';
 import type { Message, MessageTone } from 'src/types/game';
-import { NEW_LETTERS_PENALTY_MS } from 'src/utils/game';
 
 export interface WordBuilderProps {
   letterOrder: string;

@@ -25,7 +25,7 @@ export function WordLedger({ entries, title }: WordLedgerProps) {
 
       {entries.length === 0 ? (
         <p className="text-ink-muted dark:text-cream-muted mt-4 text-sm leading-relaxed">
-          Words you find will collect here.
+          Words you find are stored here.
         </p>
       ) : (
         <ul

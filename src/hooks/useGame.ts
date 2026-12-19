@@ -1,10 +1,10 @@
 import { useEffect, useReducer, useRef, useState } from 'react';
+import { GAME_DURATION_MS } from 'src/constants';
 import { PUZZLES } from 'src/data/puzzles';
 import type { GameAction, GameState } from 'src/reducers/game';
 import { createGameState, gameReducer } from 'src/reducers/game';
 import { loadGameBest, saveGameBest } from 'src/services/storage';
 import type { Puzzle } from 'src/types/game';
-import { GAME_DURATION_MS } from 'src/utils/game';
 import { pickNewLettersPuzzle, pickRandomPuzzle } from 'src/utils/puzzles';
 import { getDifficultyLabel } from 'src/utils/scoring';
 

@@ -1,6 +1,7 @@
 import { Button } from 'src/components/Button';
 import { Icon } from 'src/components/Icon';
-import { formatClock, GAME_DURATION_MS } from 'src/utils/game';
+import { GAME_DURATION_MS, NEW_LETTERS_PENALTY_MS } from 'src/constants';
+import { formatClock } from 'src/utils/game';
 
 export interface StartPanelProps {
   bestScore: number;
@@ -20,11 +21,11 @@ export function StartPanel({ bestScore, onStart }: StartPanelProps) {
         className="mt-2 max-w-lg font-serif text-4xl leading-[1.05] font-semibold tracking-tight sm:text-5xl"
         id="game-start-heading"
       >
-        30 seconds. Every word adds time.
+        Find as many words as you can.
       </h3>
       <p className="text-ink-muted dark:text-cream-muted mt-4 max-w-lg text-base leading-relaxed">
-        Find words to add seconds to the clock. Stuck? Swap in a fresh set of
-        letters for a 4-second penalty.
+        Finding words adds seconds to the clock. Stuck? Swap in a fresh set of
+        letters for a {NEW_LETTERS_PENALTY_MS / 1000}-second penalty.
       </p>
 
       <dl className="border-rule dark:border-rule-dark mt-6 flex flex-wrap gap-x-10 gap-y-4 border-y py-4">

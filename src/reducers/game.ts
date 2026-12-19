@@ -1,9 +1,10 @@
-import type { GameStatus, Message, Puzzle } from 'src/types/game';
 import {
-  getNextMomentumBonus,
-  getWordTimeBonusMs,
+  GAME_DURATION_MS,
+  MIN_WORD_LENGTH,
   NEW_LETTERS_PENALTY_MS,
-} from 'src/utils/game';
+} from 'src/constants';
+import type { GameStatus, Message, Puzzle } from 'src/types/game';
+import { getNextMomentumBonus, getWordTimeBonusMs } from 'src/utils/game';
 import {
   addLetterToInput,
   classifyGuess,
@@ -82,7 +83,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         ...createMessage(
           state.messageId,
           'info',
-          'Game started. 30 seconds on the clock!',
+          `Game started. ${String(GAME_DURATION_MS / 1000)} seconds on the clock!`,
         ),
       };
     }
@@ -168,7 +169,11 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
 
     case 'newLetters': {
       return {
-        ...withMessage(state, 'info', 'Fresh letters — −4s.'),
+        ...withMessage(
+          state,
+          'info',
+          `Fresh letters — −${String(NEW_LETTERS_PENALTY_MS / 1000)}s.`,
+        ),
         puzzleId: action.puzzle.id,
         discoveries: {},
         input: '',
@@ -186,7 +191,11 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
 
       if (classification.status === 'too-short') {
         return {
-          ...withMessage(state, 'error', 'Words need at least 3 letters.'),
+          ...withMessage(
+            state,
+            'error',
+            `Words need at least ${String(MIN_WORD_LENGTH)} letters.`,
+          ),
           chain: 0,
           inputError: true,
         };

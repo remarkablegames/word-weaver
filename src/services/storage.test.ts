@@ -1,6 +1,4 @@
-import { loadGameBest, saveGameBest } from './storage';
-
-const STORAGE_KEY = 'org.remarkablegames.word-weaver';
+import { loadGameBest, saveGameBest, STORAGE_KEY } from './storage';
 
 function writeStored(value: unknown) {
   window.localStorage.setItem(STORAGE_KEY, JSON.stringify(value));

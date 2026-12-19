@@ -1,9 +1,9 @@
+import { DIFFICULTY_LABELS, PANGRAM_BONUS } from 'src/constants';
+
 import {
-  DIFFICULTY_LABELS,
   getDifficulty,
   getDifficultyLabel,
   isPangram,
-  PANGRAM_BONUS,
   scoreWord,
 } from './scoring';
 

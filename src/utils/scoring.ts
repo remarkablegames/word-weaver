@@ -1,13 +1,9 @@
+import {
+  DIFFICULTY_LABELS,
+  MIN_WORD_LENGTH,
+  PANGRAM_BONUS,
+} from 'src/constants';
 import type { Difficulty } from 'src/types/game';
-
-export const MIN_WORD_LENGTH = 3;
-export const PANGRAM_BONUS = 3;
-
-export const DIFFICULTY_LABELS: Record<Difficulty, string> = {
-  light: 'Light',
-  standard: 'Standard',
-  deep: 'Deep',
-};
 
 export function isPangram(word: string, letters: string) {
   return Array.from(letters).every((letter) => word.includes(letter));

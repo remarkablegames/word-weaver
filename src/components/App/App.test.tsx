@@ -53,7 +53,7 @@ describe('App', () => {
     ).toBeVisible();
     expect(
       screen.getByRole('heading', {
-        name: '30 seconds. Every word adds time.',
+        name: 'Find as many words as you can.',
       }),
     ).toBeVisible();
     expect(screen.getByText('Timed Puzzle')).toBeVisible();
@@ -207,7 +207,7 @@ describe('App', () => {
     ).toHaveTextContent('0:18');
     expect(screen.getByText('Fresh letters — −4s.')).toBeVisible();
     expect(screen.getByText('0 words')).toBeVisible();
-    expect(screen.getByText('Words you find will collect here.')).toBeVisible();
+    expect(screen.getByText('Words you find are stored here.')).toBeVisible();
     expect(screen.getByText(/next \+1/)).toBeVisible();
 
     act(() => {

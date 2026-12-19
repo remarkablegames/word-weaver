@@ -1,16 +1,19 @@
 import {
   EXTRA_LETTER_TIME_BONUS_MS,
   FINAL_STRETCH_MS,
-  formatClock,
   GAME_DURATION_MS,
-  getGameAnnouncement,
-  getNextMomentumBonus,
-  getWordTimeBonusMs,
-  isFinalStretch,
   MAX_MOMENTUM_BONUS,
   NEW_LETTERS_PENALTY_MS,
   PANGRAM_TIME_BONUS_MS,
   WORD_TIME_BONUS_MS,
+} from 'src/constants';
+
+import {
+  formatClock,
+  getGameAnnouncement,
+  getNextMomentumBonus,
+  getWordTimeBonusMs,
+  isFinalStretch,
 } from './game';
 
 describe('game helpers', () => {

@@ -1,14 +1,12 @@
+import {
+  EXTRA_LETTER_TIME_BONUS_MS,
+  FINAL_STRETCH_MS,
+  MAX_MOMENTUM_BONUS,
+  MIN_WORD_LENGTH,
+  PANGRAM_TIME_BONUS_MS,
+  WORD_TIME_BONUS_MS,
+} from 'src/constants';
 import type { GameStatus } from 'src/types/game';
-
-import { MIN_WORD_LENGTH } from './scoring';
-
-export const GAME_DURATION_MS = 30 * 1000;
-export const FINAL_STRETCH_MS = 10 * 1000;
-export const MAX_MOMENTUM_BONUS = 5;
-export const WORD_TIME_BONUS_MS = 2 * 1000;
-export const EXTRA_LETTER_TIME_BONUS_MS = 1 * 1000;
-export const PANGRAM_TIME_BONUS_MS = 2 * 1000;
-export const NEW_LETTERS_PENALTY_MS = 4 * 1000;
 
 export function getNextMomentumBonus(chain: number) {
   return Math.min(chain, MAX_MOMENTUM_BONUS);
@@ -46,11 +44,11 @@ export function getGameAnnouncement(
   }
 
   if (status === 'running') {
-    if (remainingMs <= 5000) {
+    if (remainingMs <= FINAL_STRETCH_MS / 2) {
       return '5 seconds remaining.';
     }
 
-    if (remainingMs <= 10000) {
+    if (remainingMs <= FINAL_STRETCH_MS) {
       return '10 seconds remaining.';
     }
   }

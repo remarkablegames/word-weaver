@@ -13,7 +13,7 @@ describe('StartPanel', () => {
     expect(screen.getByText('Timed Puzzle')).toBeVisible();
     expect(
       screen.getByRole('heading', {
-        name: '30 seconds. Every word adds time.',
+        name: 'Find as many words as you can.',
       }),
     ).toBeVisible();
     expect(screen.getByText('Clock')).toBeVisible();

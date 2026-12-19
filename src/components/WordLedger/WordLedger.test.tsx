@@ -8,7 +8,7 @@ describe('WordLedger', () => {
 
     expect(screen.getByRole('heading', { name: 'Word ledger' })).toBeVisible();
     expect(screen.getByText('0 words')).toBeVisible();
-    expect(screen.getByText('Words you find will collect here.')).toBeVisible();
+    expect(screen.getByText('Words you find are stored here.')).toBeVisible();
     expect(screen.queryByRole('list')).not.toBeInTheDocument();
   });
 

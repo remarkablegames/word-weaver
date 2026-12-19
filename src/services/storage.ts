@@ -1,4 +1,4 @@
-const STORAGE_KEY = 'org.remarkablegames.word-weaver';
+export const STORAGE_KEY = 'org.remarkablegames.word-weaver';
 
 interface StoredData {
   version: number;
