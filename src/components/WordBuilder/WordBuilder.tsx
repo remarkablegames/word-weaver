@@ -1,6 +1,7 @@
 import { Button } from 'src/components/Button';
 import { Icon } from 'src/components/Icon';
 import type { Message, MessageTone } from 'src/types/game';
+import { NEW_LETTERS_PENALTY_MS } from 'src/utils/game';
 
 export interface WordBuilderProps {
   letterOrder: string;
@@ -11,6 +12,7 @@ export interface WordBuilderProps {
   onBackspace: () => void;
   onClear: () => void;
   onShuffle: () => void;
+  onNewLetters: () => void;
   onSubmit: () => void;
 }
 
@@ -28,12 +30,14 @@ export function WordBuilder({
   onBackspace,
   onClear,
   onLetter,
+  onNewLetters,
   onShuffle,
   onSubmit,
 }: WordBuilderProps) {
   const hasInput = input.length > 0;
   const upperInput = input.toUpperCase();
   const statusTone = message === null ? '' : STATUS_TONES[message.tone];
+  const penaltySeconds = NEW_LETTERS_PENALTY_MS / 1000;
 
   return (
     <section aria-label="Build a word">
@@ -146,6 +150,19 @@ export function WordBuilder({
               Shuffle
             </Button>
           </div>
+        </div>
+
+        <div className="border-rule dark:border-rule-dark flex flex-wrap items-center gap-x-3 gap-y-2 border-t pt-4">
+          <Button variant="secondary" onClick={onNewLetters}>
+            <Icon name="refresh" />
+            New letters{' '}
+            <span className="text-ink-muted dark:text-cream-muted font-normal">
+              −{penaltySeconds}s
+            </span>
+          </Button>
+          <p className="text-ink-muted dark:text-cream-muted text-sm">
+            or press Space
+          </p>
         </div>
       </div>
     </section>

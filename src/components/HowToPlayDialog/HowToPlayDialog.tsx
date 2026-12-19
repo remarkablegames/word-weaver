@@ -10,8 +10,9 @@ export function HowToPlayDialog({ onClose }: HowToPlayDialogProps) {
     <Dialog onClose={onClose} title="Instructions">
       <div className="space-y-5 text-base leading-relaxed">
         <p>
-          Weave as many words as you can from seven letters in one minute. Each
-          tile can be used once per word, and words need at least three letters.
+          Find as many words as you can from 7 letters before the clock runs
+          out. Each tile can be used once per word, and words need at least 3
+          letters.
         </p>
 
         <div>
@@ -32,14 +33,25 @@ export function HowToPlayDialog({ onClose }: HowToPlayDialogProps) {
 
         <div>
           <h3 className="text-accent dark:text-accent-bright text-sm font-semibold tracking-[0.14em] uppercase">
-            Game
+            Time
           </h3>
           <p className="text-ink-muted dark:text-cream-muted mt-1.5 text-sm leading-relaxed">
-            Every game picks a random puzzle and starts a fresh 60-second clock.
-            Find 5 words in a puzzle to clear it and move on to a harder puzzle
-            — the clock, score, and chain carry over. There is no pause, so the
-            clock keeps running if you switch tabs or open this guide. Your best
-            score is saved locally.
+            Every game starts with 30 seconds. Each valid word adds 2 seconds,
+            plus 1 second for every letter beyond three. A pangram adds another
+            2 seconds. There is no pause, so the clock keeps running if you
+            switch tabs or open this guide.
+          </p>
+        </div>
+
+        <div>
+          <h3 className="text-accent dark:text-accent-bright text-sm font-semibold tracking-[0.14em] uppercase">
+            New letters
+          </h3>
+          <p className="text-ink-muted dark:text-cream-muted mt-1.5 text-sm leading-relaxed">
+            Stuck? New letters swaps all seven tiles for another puzzle of the
+            same difficulty and costs 4 seconds. Your score, chain, and word
+            count carry over. Click New letters or press Space when the page has
+            focus. Your best score is saved locally.
           </p>
         </div>
 
@@ -49,7 +61,8 @@ export function HowToPlayDialog({ onClose }: HowToPlayDialogProps) {
           </h3>
           <p className="text-ink-muted dark:text-cream-muted mt-1.5 text-sm leading-relaxed">
             Type letters, press Enter to add a word, Backspace to undo a letter,
-            and Escape to clear your input. Tiles and controls work from the
+            and Escape to clear your input. Press Space for new letters when the
+            page, not a control, has focus. Tiles and controls work from the
             keyboard too.
           </p>
         </div>

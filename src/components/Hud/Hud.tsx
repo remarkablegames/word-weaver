@@ -4,7 +4,6 @@ import {
   formatClock,
   getNextMomentumBonus,
   isFinalStretch,
-  STAGE_WORD_GOAL,
 } from 'src/utils/game';
 
 export interface HudProps {
@@ -12,20 +11,10 @@ export interface HudProps {
   score: number;
   chain: number;
   bestScore: number;
-  stage: number;
-  stageWords: number;
   onEnd: () => void;
 }
 
-export function Hud({
-  bestScore,
-  chain,
-  onEnd,
-  remainingMs,
-  score,
-  stage,
-  stageWords,
-}: HudProps) {
+export function Hud({ bestScore, chain, onEnd, remainingMs, score }: HudProps) {
   const finalStretch = isFinalStretch(remainingMs);
   const nextBonus = getNextMomentumBonus(chain);
 
@@ -80,14 +69,8 @@ export function Hud({
       </dl>
 
       <div className="border-rule dark:border-rule-dark mt-4 flex flex-wrap items-center justify-between gap-2 border-t pt-4">
-        <p className="text-sm font-medium">
-          <span className="text-ink-muted dark:text-cream-muted">
-            Stage {stage}
-          </span>
-          <span aria-hidden="true"> · </span>
-          <span>
-            {stageWords} / {STAGE_WORD_GOAL} words to next puzzle
-          </span>
+        <p className="text-ink-muted dark:text-cream-muted text-sm">
+          Valid words add time.
         </p>
         <Button variant="ghost" onClick={onEnd}>
           <Icon name="stop" />

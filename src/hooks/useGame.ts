@@ -4,8 +4,8 @@ import type { GameAction, GameState } from 'src/reducers/game';
 import { createGameState, gameReducer } from 'src/reducers/game';
 import { loadGameBest, saveGameBest } from 'src/services/storage';
 import type { Puzzle } from 'src/types/game';
-import { GAME_DURATION_MS, getStage } from 'src/utils/game';
-import { pickNextStagePuzzle, pickRandomPuzzle } from 'src/utils/puzzles';
+import { GAME_DURATION_MS } from 'src/utils/game';
+import { pickNewLettersPuzzle, pickRandomPuzzle } from 'src/utils/puzzles';
 import { getDifficultyLabel } from 'src/utils/scoring';
 
 const TICK_INTERVAL_MS = 100;
@@ -53,6 +53,7 @@ export function useGame() {
     deadline: 0,
     remaining: GAME_DURATION_MS,
   });
+  const appliedTimeAdjustmentRef = useRef(0);
 
   const { bestScore, game: state } = gameState;
   const puzzle = PUZZLES[state.puzzleId - 1];
@@ -105,12 +106,38 @@ export function useGame() {
     };
   }, [state.status]);
 
+  useEffect(() => {
+    if (state.status !== 'running') {
+      return;
+    }
+
+    const adjustment =
+      state.timeAdjustmentMs - appliedTimeAdjustmentRef.current;
+
+    if (adjustment === 0) {
+      return;
+    }
+
+    appliedTimeAdjustmentRef.current = state.timeAdjustmentMs;
+    const timer = timerRef.current;
+    const current = Math.max(0, timer.deadline - Date.now());
+    const next = Math.max(0, current + adjustment);
+    timer.remaining = next;
+    timer.deadline = Date.now() + next;
+    setRemainingMs(next);
+
+    if (next === 0) {
+      dispatch({ type: 'finish' });
+    }
+  }, [state.status, state.timeAdjustmentMs]);
+
   const start = () => {
     const nextPuzzle =
       state.status === 'idle'
         ? puzzle
         : pickRandomPuzzle(PUZZLES, Math.random, puzzle.id);
 
+    appliedTimeAdjustmentRef.current = 0;
     timerRef.current.remaining = GAME_DURATION_MS;
     setRemainingMs(GAME_DURATION_MS);
     dispatch({ type: 'start', puzzle: nextPuzzle, bestScore });
@@ -136,12 +163,15 @@ export function useGame() {
     dispatch({ type: 'shuffle' });
   };
 
-  const submit = () => {
+  const newLetters = () => {
     dispatch({
-      type: 'submit',
-      puzzle,
-      nextPuzzle: pickNextStagePuzzle(PUZZLES, puzzle),
+      type: 'newLetters',
+      puzzle: pickNewLettersPuzzle(PUZZLES, puzzle),
     });
+  };
+
+  const submit = () => {
+    dispatch({ type: 'submit', puzzle });
   };
 
   return {
@@ -150,8 +180,6 @@ export function useGame() {
     puzzleNumber: puzzle.id,
     difficultyLabel,
     totalWords: puzzle.answers.length,
-    stage: getStage(state.wordsFound),
-    stageWords: Object.keys(state.discoveries).length,
     remainingMs,
     bestScore,
     start,
@@ -160,6 +188,7 @@ export function useGame() {
     backspace,
     clear,
     shuffle,
+    newLetters,
     submit,
   };
 }

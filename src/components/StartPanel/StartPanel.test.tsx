@@ -10,17 +10,17 @@ describe('StartPanel', () => {
 
     render(<StartPanel bestScore={9} onStart={onStart} />);
 
-    expect(screen.getByText('One minute')).toBeVisible();
+    expect(screen.getByText('Timed Puzzle')).toBeVisible();
     expect(
       screen.getByRole('heading', {
-        name: 'Sixty seconds. Multiple puzzles.',
+        name: '30 seconds. Every word adds time.',
       }),
     ).toBeVisible();
     expect(screen.getByText('Clock')).toBeVisible();
-    expect(screen.getByText('1:00')).toBeVisible();
+    expect(screen.getByText('0:30')).toBeVisible();
     expect(screen.getByText('Personal best')).toBeVisible();
     expect(screen.getByText('9')).toBeVisible();
-    expect(screen.getByText(/Find five words/)).toBeVisible();
+    expect(screen.getByText(/Swap in a fresh set of letters/)).toBeVisible();
 
     await user.click(screen.getByRole('button', { name: 'Start game' }));
     expect(onStart).toHaveBeenCalledTimes(1);

@@ -1,8 +1,6 @@
-import type { Difficulty, Puzzle } from 'src/types/game';
+import type { Puzzle } from 'src/types/game';
 
 import { getDifficulty } from './scoring';
-
-const DIFFICULTY_ORDER: readonly Difficulty[] = ['light', 'standard', 'deep'];
 
 export function pickRandomPuzzle(
   puzzles: readonly Puzzle[],
@@ -18,23 +16,14 @@ export function pickRandomPuzzle(
   return pool[Math.floor(random() * pool.length)];
 }
 
-export function getNextDifficulty(difficulty: Difficulty): Difficulty {
-  const index = DIFFICULTY_ORDER.indexOf(difficulty);
-  const nextIndex = Math.min(index + 1, DIFFICULTY_ORDER.length - 1);
-
-  return DIFFICULTY_ORDER[nextIndex];
-}
-
-export function pickNextStagePuzzle(
+export function pickNewLettersPuzzle(
   puzzles: readonly Puzzle[],
   current: Puzzle,
   random: () => number = Math.random,
 ) {
-  const nextDifficulty = getNextDifficulty(
-    getDifficulty(current.answers.length),
-  );
+  const difficulty = getDifficulty(current.answers.length);
   const tier = puzzles.filter(
-    (puzzle) => getDifficulty(puzzle.answers.length) === nextDifficulty,
+    (puzzle) => getDifficulty(puzzle.answers.length) === difficulty,
   );
   const pool = tier.length > 0 ? tier : puzzles;
 

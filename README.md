@@ -8,7 +8,7 @@
 [![test](https://github.com/remarkablegames/word-weaver/actions/workflows/test.yml/badge.svg)](https://github.com/remarkablegames/word-weaver/actions/workflows/test.yml)
 [![codecov](https://codecov.io/gh/remarkablegames/word-weaver/graph/badge.svg?token=DEr2eVeqdz)](https://codecov.io/gh/remarkablegames/word-weaver)
 
-🧵 **Word Weaver** is a 60-second word puzzle where you find as many words as you can from a set of letters.
+🧵 **Word Weaver** is a timed puzzle where you find as many words as you can from a set of letters.
 
 Play in your browser:
 
@@ -22,17 +22,18 @@ Or download for desktop:
 
 ## How to Play
 
-- **Puzzle:** every round starts a fresh 60-second clock on a random set of letters.
-- **Goal:** find 5 words in a puzzle to clear it and advance to a harder puzzle.
-- **Build words:** type letters or tap the letter tiles. Each tile can be used once per word. Words must be at least three letters long.
+- **Game:** every round starts with a 30-second clock on a random set of letters.
+- **Time:** each valid word adds 2 seconds, plus 1 second for every 3+ word. A seven-letter pangram adds another 2 seconds. The round ends when the clock reaches zero.
 - **Scoring:** a three-letter word is worth 1 point, and each extra letter adds 1 point (7 letters = 5 points). A seven-letter pangram earns a +3 bonus, for 8 points total.
 - **Momentum:** consecutive valid words earn a growing bonus. +1 for the second word in a row, up to +5. A wrong guess, duplicate, or word shorter than three letters resets the chain.
+- **New letters:** click `New letters` or press <kbd>Space</kbd> when the page has focus to swap all seven letters for a random puzzle of the same difficulty for a 4-second penalty. Score, chain, and word count carry over.
+- **Build words:** type letters or tap the letter tiles. Each tile can be used once per word. Words must be at least three letters long.
 - **Score:** your highest score is saved locally.
-- **Keyboard:** type letters, press <kbd>Enter</kbd> to add a word, <kbd>Backspace</kbd> to remove the last letter, and <kbd>Escape</kbd> to clear your input.
+- **Controls:** type letters, press <kbd>Enter</kbd> to add a word, <kbd>Backspace</kbd> to remove the last letter, <kbd>Escape</kbd> to clear your input, and <kbd>Space</kbd> for new letters.
 
 ## Word Data
 
-The 60 precomputed letter are generated from the [ENABLE1](https://raw.githubusercontent.com/dolph/dictionary/master/enable1.txt) word list. Only isogram words of 3–7 letters are included, and blocked words (slurs, profanity, and explicit terms) are excluded.
+The 60 precomputed letter sets are generated from the [ENABLE1](https://raw.githubusercontent.com/dolph/dictionary/master/enable1.txt) word list. Only isogram words of 3–7 letters are included, and blocked words (slurs, profanity, and explicit terms) are excluded.
 
 ## Prerequisites
 

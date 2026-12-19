@@ -12,7 +12,7 @@ describe('PuzzleHeader', () => {
       />,
     );
 
-    expect(screen.getByText(/Game · 60 seconds/)).toBeVisible();
+    expect(screen.getByText(/Game · time bank/)).toBeVisible();
     expect(
       screen.getByRole('heading', { level: 2, name: 'Puzzle No. 05' }),
     ).toBeVisible();

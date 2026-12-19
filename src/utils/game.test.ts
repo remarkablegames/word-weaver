@@ -1,14 +1,16 @@
 import {
+  EXTRA_LETTER_TIME_BONUS_MS,
   FINAL_STRETCH_MS,
   formatClock,
   GAME_DURATION_MS,
   getGameAnnouncement,
   getNextMomentumBonus,
-  getStage,
+  getWordTimeBonusMs,
   isFinalStretch,
-  isStageComplete,
   MAX_MOMENTUM_BONUS,
-  STAGE_WORD_GOAL,
+  NEW_LETTERS_PENALTY_MS,
+  PANGRAM_TIME_BONUS_MS,
+  WORD_TIME_BONUS_MS,
 } from './game';
 
 describe('game helpers', () => {
@@ -20,22 +22,22 @@ describe('game helpers', () => {
     expect(getNextMomentumBonus(9)).toBe(5);
   });
 
-  it('tracks stage completion and the current stage number', () => {
-    expect(STAGE_WORD_GOAL).toBe(5);
-    expect(isStageComplete(0)).toBe(false);
-    expect(isStageComplete(4)).toBe(false);
-    expect(isStageComplete(5)).toBe(true);
-    expect(isStageComplete(6)).toBe(true);
-    expect(getStage(0)).toBe(1);
-    expect(getStage(4)).toBe(1);
-    expect(getStage(5)).toBe(2);
-    expect(getStage(9)).toBe(2);
-    expect(getStage(10)).toBe(3);
+  it('awards time for valid words and pangrams', () => {
+    expect(WORD_TIME_BONUS_MS).toBe(2000);
+    expect(EXTRA_LETTER_TIME_BONUS_MS).toBe(1000);
+    expect(PANGRAM_TIME_BONUS_MS).toBe(2000);
+    expect(NEW_LETTERS_PENALTY_MS).toBe(4000);
+
+    expect(getWordTimeBonusMs('age', false)).toBe(2000);
+    expect(getWordTimeBonusMs('code', false)).toBe(3000);
+    expect(getWordTimeBonusMs('gainers', false)).toBe(6000);
+    expect(getWordTimeBonusMs('gainers', true)).toBe(8000);
+    expect(getWordTimeBonusMs('ab', false)).toBe(2000);
   });
 
-  it('formats a 60-second countdown clock', () => {
-    expect(GAME_DURATION_MS).toBe(60000);
-    expect(formatClock(60000)).toBe('1:00');
+  it('formats a 30-second countdown clock', () => {
+    expect(GAME_DURATION_MS).toBe(30000);
+    expect(formatClock(30000)).toBe('0:30');
     expect(formatClock(65000)).toBe('1:05');
     expect(formatClock(5000)).toBe('0:05');
     expect(formatClock(0)).toBe('0:00');
@@ -43,20 +45,23 @@ describe('game helpers', () => {
   });
 
   it('detects the final stretch', () => {
-    expect(FINAL_STRETCH_MS).toBe(15000);
+    expect(FINAL_STRETCH_MS).toBe(10000);
     expect(isFinalStretch(0)).toBe(false);
-    expect(isFinalStretch(15000)).toBe(true);
-    expect(isFinalStretch(15001)).toBe(false);
+    expect(isFinalStretch(10000)).toBe(true);
+    expect(isFinalStretch(10001)).toBe(false);
   });
 
   it('announces limited game warnings and completion', () => {
-    expect(getGameAnnouncement('idle', 60000, 0)).toBe('');
-    expect(getGameAnnouncement('running', 45000, 3)).toBe('');
-    expect(getGameAnnouncement('running', 30000, 3)).toBe(
-      '30 seconds remaining.',
-    );
+    expect(getGameAnnouncement('idle', 30000, 0)).toBe('');
+    expect(getGameAnnouncement('running', 15000, 3)).toBe('');
     expect(getGameAnnouncement('running', 10000, 3)).toBe(
       '10 seconds remaining.',
+    );
+    expect(getGameAnnouncement('running', 6000, 3)).toBe(
+      '10 seconds remaining.',
+    );
+    expect(getGameAnnouncement('running', 5000, 3)).toBe(
+      '5 seconds remaining.',
     );
     expect(getGameAnnouncement('finished', 0, 12)).toBe(
       'Game complete. Final score 12.',

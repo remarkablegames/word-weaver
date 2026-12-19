@@ -75,7 +75,7 @@ export function ResultsPanel({
       </div>
 
       <p className="text-ink-muted dark:text-cream-muted mt-4 text-sm leading-relaxed">
-        Every game starts on a fresh random puzzle.
+        Every game starts with 30 seconds and a fresh random puzzle.
       </p>
     </section>
   );

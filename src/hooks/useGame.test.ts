@@ -2,7 +2,7 @@ import { act, renderHook } from '@testing-library/react';
 import { PUZZLES } from 'src/data/puzzles';
 import { loadGameBest, saveGameBest } from 'src/services/storage';
 import { GAME_DURATION_MS } from 'src/utils/game';
-import { pickNextStagePuzzle } from 'src/utils/puzzles';
+import { pickNewLettersPuzzle } from 'src/utils/puzzles';
 import { getDifficultyLabel } from 'src/utils/scoring';
 
 import { useGame } from './useGame';
@@ -45,8 +45,7 @@ describe('useGame', () => {
     expect(result.current.chain).toBe(0);
     expect(result.current.longestChain).toBe(0);
     expect(result.current.wordsFound).toBe(0);
-    expect(result.current.stage).toBe(1);
-    expect(result.current.stageWords).toBe(0);
+    expect(result.current.timeAdjustmentMs).toBe(0);
     expect(result.current.remainingMs).toBe(GAME_DURATION_MS);
     expect(result.current.input).toBe('');
     expect(result.current.discoveries).toEqual({});
@@ -55,9 +54,11 @@ describe('useGame', () => {
     const initialOrder = result.current.letterOrder;
     act(() => {
       result.current.shuffle();
+      result.current.newLetters();
       result.current.end();
     });
     expect(result.current.status).toBe('idle');
+    expect(result.current.puzzle).toBe(FIRST_PUZZLE);
     expect(result.current.letterOrder).toBe(initialOrder);
   });
 
@@ -72,7 +73,7 @@ describe('useGame', () => {
     expect(result.current.puzzle).toBe(FIRST_PUZZLE);
     expect(result.current.remainingMs).toBe(GAME_DURATION_MS);
     expect(result.current.message?.text).toBe(
-      'Game started. 60 seconds on the clock — go!',
+      'Game started. 30 seconds on the clock!',
     );
 
     act(() => {
@@ -110,7 +111,8 @@ describe('useGame', () => {
     expect(result.current.longestChain).toBe(1);
     expect(result.current.discoveries).toEqual({ cod: true });
     expect(result.current.wordsFound).toBe(1);
-    expect(result.current.stageWords).toBe(1);
+    expect(result.current.timeAdjustmentMs).toBe(2000);
+    expect(result.current.remainingMs).toBe(32000);
 
     act(() => {
       typeWord(result.current, 'code');
@@ -119,7 +121,8 @@ describe('useGame', () => {
     expect(result.current.score).toBe(4);
     expect(result.current.chain).toBe(2);
     expect(result.current.wordsFound).toBe(2);
-    expect(result.current.stageWords).toBe(2);
+    expect(result.current.timeAdjustmentMs).toBe(5000);
+    expect(result.current.remainingMs).toBe(35000);
 
     act(() => {
       result.current.end();
@@ -135,6 +138,7 @@ describe('useGame', () => {
     expect(result.current.status).toBe('running');
     expect(result.current.puzzle).toBe(SECOND_PUZZLE);
     expect(result.current.score).toBe(0);
+    expect(result.current.timeAdjustmentMs).toBe(0);
     expect(result.current.remainingMs).toBe(GAME_DURATION_MS);
     expect(result.current.bestScore).toBe(4);
 
@@ -148,9 +152,8 @@ describe('useGame', () => {
     expect(loadGameBest()).toBe(4);
   });
 
-  it('advances to a harder puzzle after five words without resetting the clock', () => {
+  it('adds word time to the running clock', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0);
-    const expectedPuzzle = pickNextStagePuzzle(PUZZLES, FIRST_PUZZLE, () => 0);
     const { result } = renderHook(() => useGame());
 
     act(() => {
@@ -159,7 +162,104 @@ describe('useGame', () => {
     act(() => {
       vi.advanceTimersByTime(10000);
     });
-    expect(result.current.remainingMs).toBe(50000);
+    expect(result.current.remainingMs).toBe(20000);
+
+    act(() => {
+      typeWord(result.current, 'cod');
+      result.current.submit();
+    });
+    expect(result.current.remainingMs).toBe(22000);
+
+    act(() => {
+      typeWord(result.current, 'code');
+      result.current.submit();
+    });
+    expect(result.current.remainingMs).toBe(25000);
+
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+    expect(result.current.remainingMs).toBe(24000);
+  });
+
+  it('swaps to a same-tier puzzle for a time penalty and keeps progress', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    const expectedPuzzle = pickNewLettersPuzzle(PUZZLES, FIRST_PUZZLE, () => 0);
+    const { result } = renderHook(() => useGame());
+
+    act(() => {
+      result.current.start();
+    });
+    act(() => {
+      vi.advanceTimersByTime(10000);
+    });
+    expect(result.current.remainingMs).toBe(20000);
+
+    act(() => {
+      typeWord(result.current, 'cod');
+      result.current.submit();
+    });
+    expect(result.current.remainingMs).toBe(22000);
+
+    act(() => {
+      result.current.newLetters();
+    });
+
+    expect(result.current.puzzle).toBe(expectedPuzzle);
+    expect(result.current.puzzle).not.toBe(FIRST_PUZZLE);
+    expect(result.current.difficultyLabel).toBe(
+      getDifficultyLabel(expectedPuzzle.answers.length),
+    );
+    expect(result.current.status).toBe('running');
+    expect(result.current.remainingMs).toBe(18000);
+    expect(result.current.score).toBe(1);
+    expect(result.current.chain).toBe(1);
+    expect(result.current.longestChain).toBe(1);
+    expect(result.current.wordsFound).toBe(1);
+    expect(result.current.timeAdjustmentMs).toBe(-2000);
+    expect(result.current.discoveries).toEqual({});
+    expect(result.current.input).toBe('');
+    expect(result.current.message?.text).toBe('Fresh letters — −4s.');
+
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+    expect(result.current.remainingMs).toBe(17000);
+  });
+
+  it('finishes when the new-letters penalty reaches zero', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    const { result } = renderHook(() => useGame());
+
+    act(() => {
+      result.current.start();
+    });
+    act(() => {
+      vi.advanceTimersByTime(27000);
+    });
+    expect(result.current.remainingMs).toBe(3000);
+
+    act(() => {
+      result.current.newLetters();
+    });
+
+    expect(result.current.status).toBe('finished');
+    expect(result.current.remainingMs).toBe(0);
+    expect(result.current.isNewBest).toBe(false);
+    expect(loadGameBest()).toBe(0);
+  });
+
+  it('keeps the same puzzle after five words while building time', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    const { result } = renderHook(() => useGame());
+
+    act(() => {
+      result.current.start();
+    });
+    act(() => {
+      vi.advanceTimersByTime(10000);
+    });
+    expect(result.current.remainingMs).toBe(20000);
 
     for (const word of FIRST_PUZZLE.answers.slice(0, 5)) {
       act(() => {
@@ -168,24 +268,15 @@ describe('useGame', () => {
       });
     }
 
-    expect(result.current.puzzle).toBe(expectedPuzzle);
-    expect(result.current.puzzle).not.toBe(FIRST_PUZZLE);
-    expect(result.current.difficultyLabel).toBe('Standard');
+    expect(result.current.puzzle).toBe(FIRST_PUZZLE);
     expect(result.current.status).toBe('running');
-    expect(result.current.remainingMs).toBe(50000);
+    expect(result.current.remainingMs).toBe(33000);
+    expect(result.current.timeAdjustmentMs).toBe(13000);
     expect(result.current.score).toBe(18);
     expect(result.current.chain).toBe(5);
+    expect(result.current.longestChain).toBe(5);
     expect(result.current.wordsFound).toBe(5);
-    expect(result.current.stage).toBe(2);
-    expect(result.current.stageWords).toBe(0);
-    expect(result.current.discoveries).toEqual({});
-    expect(result.current.input).toBe('');
-    expect(result.current.message?.text).toContain('Puzzle cleared');
-
-    act(() => {
-      vi.advanceTimersByTime(1000);
-    });
-    expect(result.current.remainingMs).toBe(49000);
+    expect(Object.keys(result.current.discoveries)).toHaveLength(5);
   });
 
   it('ticks, catches up when visible, and auto-finishes at zero', () => {
@@ -204,23 +295,23 @@ describe('useGame', () => {
     act(() => {
       vi.advanceTimersByTime(1500);
     });
-    expect(result.current.remainingMs).toBe(58500);
+    expect(result.current.remainingMs).toBe(28500);
 
     vi.setSystemTime(Date.now() + 1000);
     visibilityState = 'hidden';
     act(() => {
       document.dispatchEvent(new Event('visibilitychange'));
     });
-    expect(result.current.remainingMs).toBe(58500);
+    expect(result.current.remainingMs).toBe(28500);
 
     visibilityState = 'visible';
     act(() => {
       document.dispatchEvent(new Event('visibilitychange'));
     });
-    expect(result.current.remainingMs).toBe(57500);
+    expect(result.current.remainingMs).toBe(27500);
 
     act(() => {
-      vi.advanceTimersByTime(57500);
+      vi.advanceTimersByTime(27500);
     });
     expect(result.current.status).toBe('finished');
     expect(result.current.remainingMs).toBe(0);
@@ -238,7 +329,7 @@ describe('useGame', () => {
     unmount();
 
     expect(() => {
-      vi.advanceTimersByTime(65000);
+      vi.advanceTimersByTime(35000);
     }).not.toThrow();
   });
 });

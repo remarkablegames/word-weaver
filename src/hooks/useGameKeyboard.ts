@@ -5,6 +5,7 @@ export interface GameKeyboardOptions {
   onLetter: (letter: string) => void;
   onBackspace: () => void;
   onClear: () => void;
+  onNewLetters: () => void;
   onSubmit: () => void;
 }
 
@@ -38,6 +39,7 @@ export function useGameKeyboard({
   onBackspace,
   onClear,
   onLetter,
+  onNewLetters,
   onSubmit,
 }: GameKeyboardOptions) {
   useEffect(() => {
@@ -82,6 +84,20 @@ export function useGameKeyboard({
         return;
       }
 
+      if (event.key === ' ') {
+        if (isInteractiveTarget(target)) {
+          return;
+        }
+
+        event.preventDefault();
+
+        if (!event.repeat) {
+          onNewLetters();
+        }
+
+        return;
+      }
+
       if (event.key === 'Escape') {
         event.preventDefault();
 
@@ -106,5 +122,5 @@ export function useGameKeyboard({
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [disabled, onBackspace, onClear, onLetter, onSubmit]);
+  }, [disabled, onBackspace, onClear, onLetter, onNewLetters, onSubmit]);
 }

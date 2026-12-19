@@ -1,5 +1,9 @@
 import type { GameStatus, Message, Puzzle } from 'src/types/game';
-import { getNextMomentumBonus, isStageComplete } from 'src/utils/game';
+import {
+  getNextMomentumBonus,
+  getWordTimeBonusMs,
+  NEW_LETTERS_PENALTY_MS,
+} from 'src/utils/game';
 import {
   addLetterToInput,
   classifyGuess,
@@ -18,6 +22,7 @@ export interface GameState {
   chain: number;
   longestChain: number;
   wordsFound: number;
+  timeAdjustmentMs: number;
   bestBefore: number;
   isNewBest: boolean;
   message: Message | null;
@@ -31,7 +36,8 @@ export type GameAction =
   | { type: 'backspace' }
   | { type: 'clear' }
   | { type: 'shuffle'; random?: () => number }
-  | { type: 'submit'; puzzle: Puzzle; nextPuzzle: Puzzle }
+  | { type: 'submit'; puzzle: Puzzle }
+  | { type: 'newLetters'; puzzle: Puzzle }
   | { type: 'finish' };
 
 export function createGameState(puzzle: Puzzle): GameState {
@@ -45,6 +51,7 @@ export function createGameState(puzzle: Puzzle): GameState {
     chain: 0,
     longestChain: 0,
     wordsFound: 0,
+    timeAdjustmentMs: 0,
     bestBefore: 0,
     isNewBest: false,
     message: null,
@@ -75,7 +82,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         ...createMessage(
           state.messageId,
           'info',
-          'Game started. 60 seconds on the clock — go!',
+          'Game started. 30 seconds on the clock!',
         ),
       };
     }
@@ -159,6 +166,17 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       };
     }
 
+    case 'newLetters': {
+      return {
+        ...withMessage(state, 'info', 'Fresh letters — −4s.'),
+        puzzleId: action.puzzle.id,
+        discoveries: {},
+        input: '',
+        letterOrder: getInitialLetterOrder(action.puzzle),
+        timeAdjustmentMs: state.timeAdjustmentMs - NEW_LETTERS_PENALTY_MS,
+      };
+    }
+
     case 'submit': {
       if (state.input === '') {
         return state;
@@ -198,51 +216,29 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       }
 
       const momentumBonus = getNextMomentumBonus(state.chain);
+      const timeBonusMs = getWordTimeBonusMs(word, isPangram);
       const pointsMessage = `${String(points)} ${
         points === 1 ? 'point' : 'points'
       }`;
       const momentumMessage =
         momentumBonus > 0 ? `, +${String(momentumBonus)} momentum` : '';
+      const timeMessage = `, +${String(timeBonusMs / 1000)}s`;
       const pangramMessage = isPangram ? ' — pangram' : '';
-      const wordMessage = `Woven! ${upperWord}: +${pointsMessage}${momentumMessage}${pangramMessage}.`;
+      const wordMessage = `Woven! ${upperWord}: +${pointsMessage}${momentumMessage}${timeMessage}${pangramMessage}.`;
       const nextChain = state.chain + 1;
-      const nextScore = state.score + points + momentumBonus;
-      const nextLongestChain = Math.max(state.longestChain, nextChain);
-      const nextWordsFound = state.wordsFound + 1;
-      const discoveries: Record<string, true> = {
-        ...state.discoveries,
-        [word]: true,
-      };
-      const nextPuzzle = action.nextPuzzle;
-
-      if (isStageComplete(Object.keys(discoveries).length)) {
-        const nextPuzzleNumber = String(nextPuzzle.id).padStart(2, '0');
-
-        return {
-          ...withMessage(
-            state,
-            'success',
-            `${wordMessage} Puzzle cleared — next up: Puzzle No. ${nextPuzzleNumber}.`,
-          ),
-          puzzleId: nextPuzzle.id,
-          discoveries: {},
-          input: '',
-          letterOrder: getInitialLetterOrder(nextPuzzle),
-          score: nextScore,
-          chain: nextChain,
-          longestChain: nextLongestChain,
-          wordsFound: nextWordsFound,
-        };
-      }
 
       return {
         ...withMessage(state, 'success', wordMessage),
         input: '',
-        score: nextScore,
+        score: state.score + points + momentumBonus,
         chain: nextChain,
-        longestChain: nextLongestChain,
-        wordsFound: nextWordsFound,
-        discoveries,
+        longestChain: Math.max(state.longestChain, nextChain),
+        wordsFound: state.wordsFound + 1,
+        timeAdjustmentMs: state.timeAdjustmentMs + timeBonusMs,
+        discoveries: {
+          ...state.discoveries,
+          [word]: true,
+        },
       };
     }
   }

@@ -1,20 +1,27 @@
 import type { GameStatus } from 'src/types/game';
 
-export const GAME_DURATION_MS = 60 * 1000;
-export const FINAL_STRETCH_MS = 15 * 1000;
+import { MIN_WORD_LENGTH } from './scoring';
+
+export const GAME_DURATION_MS = 30 * 1000;
+export const FINAL_STRETCH_MS = 10 * 1000;
 export const MAX_MOMENTUM_BONUS = 5;
-export const STAGE_WORD_GOAL = 5;
+export const WORD_TIME_BONUS_MS = 2 * 1000;
+export const EXTRA_LETTER_TIME_BONUS_MS = 1 * 1000;
+export const PANGRAM_TIME_BONUS_MS = 2 * 1000;
+export const NEW_LETTERS_PENALTY_MS = 4 * 1000;
 
 export function getNextMomentumBonus(chain: number) {
   return Math.min(chain, MAX_MOMENTUM_BONUS);
 }
 
-export function getStage(wordsFound: number) {
-  return Math.floor(wordsFound / STAGE_WORD_GOAL) + 1;
-}
+export function getWordTimeBonusMs(word: string, isPangram: boolean) {
+  const extraLetters = Math.max(0, word.length - MIN_WORD_LENGTH);
 
-export function isStageComplete(wordsInPuzzle: number) {
-  return wordsInPuzzle >= STAGE_WORD_GOAL;
+  return (
+    WORD_TIME_BONUS_MS +
+    extraLetters * EXTRA_LETTER_TIME_BONUS_MS +
+    (isPangram ? PANGRAM_TIME_BONUS_MS : 0)
+  );
 }
 
 export function formatClock(remainingMs: number) {
@@ -39,12 +46,12 @@ export function getGameAnnouncement(
   }
 
   if (status === 'running') {
-    if (remainingMs <= 10000) {
-      return '10 seconds remaining.';
+    if (remainingMs <= 5000) {
+      return '5 seconds remaining.';
     }
 
-    if (remainingMs <= 30000) {
-      return '30 seconds remaining.';
+    if (remainingMs <= 10000) {
+      return '10 seconds remaining.';
     }
   }
 

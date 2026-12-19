@@ -11,6 +11,7 @@ const BASE_PROPS = {
   onLetter: vi.fn(),
   onBackspace: vi.fn(),
   onClear: vi.fn(),
+  onNewLetters: vi.fn(),
   onShuffle: vi.fn(),
   onSubmit: vi.fn(),
 };
@@ -31,6 +32,10 @@ describe('WordBuilder', () => {
       screen.getByRole('button', { name: 'Undo last letter' }),
     ).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Shuffle' })).toBeEnabled();
+    expect(
+      screen.getByRole('button', { name: 'New letters −4s' }),
+    ).toBeEnabled();
+    expect(screen.getByText('or press Space')).toBeVisible();
 
     await user.click(screen.getByRole('button', { name: 'Add letter C' }));
     expect(BASE_PROPS.onLetter).toHaveBeenCalledWith('c');
@@ -47,6 +52,9 @@ describe('WordBuilder', () => {
 
     await user.click(screen.getByRole('button', { name: 'Shuffle' }));
     expect(BASE_PROPS.onShuffle).toHaveBeenCalledTimes(1);
+
+    await user.click(screen.getByRole('button', { name: 'New letters −4s' }));
+    expect(BASE_PROPS.onNewLetters).toHaveBeenCalledTimes(1);
   });
 
   it('shows input, used tiles, messages, and enabled actions', async () => {

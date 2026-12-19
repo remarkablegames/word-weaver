@@ -28,7 +28,9 @@ describe('ResultsPanel', () => {
     expect(screen.getByText('5')).toBeVisible();
     expect(screen.getByText('3')).toBeVisible();
     expect(
-      screen.getByText('Every game starts on a fresh random puzzle.'),
+      screen.getByText(
+        'Every game starts with 30 seconds and a fresh random puzzle.',
+      ),
     ).toBeVisible();
 
     await user.click(screen.getByRole('button', { name: 'Try again' }));

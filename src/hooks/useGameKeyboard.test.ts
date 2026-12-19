@@ -18,6 +18,7 @@ describe('useGameKeyboard', () => {
     onLetter: vi.fn(),
     onBackspace: vi.fn(),
     onClear: vi.fn(),
+    onNewLetters: vi.fn(),
     onSubmit: vi.fn(),
   };
 
@@ -56,6 +57,26 @@ describe('useGameKeyboard', () => {
     const escapeEvent = dispatchKey({ key: 'Escape' });
     expect(escapeEvent.defaultPrevented).toBe(true);
     expect(handlers.onClear).toHaveBeenCalledTimes(1);
+  });
+
+  it('uses Space for new letters only when focus is not on a control', () => {
+    renderHook(() => {
+      useGameKeyboard({ ...handlers });
+    });
+
+    const spaceEvent = dispatchKey({ key: ' ' });
+    expect(spaceEvent.defaultPrevented).toBe(true);
+    expect(handlers.onNewLetters).toHaveBeenCalledTimes(1);
+
+    const repeatEvent = dispatchKey({ key: ' ', repeat: true });
+    expect(repeatEvent.defaultPrevented).toBe(true);
+    expect(handlers.onNewLetters).toHaveBeenCalledTimes(1);
+
+    const button = document.createElement('button');
+    document.body.append(button);
+    const buttonEvent = dispatchKey({ key: ' ' }, button);
+    expect(buttonEvent.defaultPrevented).toBe(false);
+    expect(handlers.onNewLetters).toHaveBeenCalledTimes(1);
   });
 
   it('ignores unrelated keys and repeated actions', () => {
@@ -102,6 +123,7 @@ describe('useGameKeyboard', () => {
     expect(handlers.onLetter).not.toHaveBeenCalled();
     expect(handlers.onBackspace).not.toHaveBeenCalled();
     expect(handlers.onClear).not.toHaveBeenCalled();
+    expect(handlers.onNewLetters).not.toHaveBeenCalled();
     expect(handlers.onSubmit).not.toHaveBeenCalled();
   });
 

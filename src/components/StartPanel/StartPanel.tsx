@@ -14,17 +14,17 @@ export function StartPanel({ bestScore, onStart }: StartPanelProps) {
       className="border-ink bg-paper-raised dark:border-cream dark:bg-night-raised rounded-sm border-2 p-6 shadow-[5px_5px_0_0_var(--color-accent)] sm:p-8 dark:shadow-[5px_5px_0_0_var(--color-accent-bright)]"
     >
       <p className="text-accent dark:text-accent-bright text-sm font-semibold tracking-[0.18em] uppercase">
-        One minute
+        Timed Puzzle
       </p>
       <h3
         className="mt-2 max-w-lg font-serif text-4xl leading-[1.05] font-semibold tracking-tight sm:text-5xl"
         id="game-start-heading"
       >
-        Sixty seconds. Multiple puzzles.
+        30 seconds. Every word adds time.
       </h3>
       <p className="text-ink-muted dark:text-cream-muted mt-4 max-w-lg text-base leading-relaxed">
-        Find five words to clear a puzzle and move to a harder one. How far can
-        you go?
+        Find words to add seconds to the clock. Stuck? Swap in a fresh set of
+        letters for a 4-second penalty.
       </p>
 
       <dl className="border-rule dark:border-rule-dark mt-6 flex flex-wrap gap-x-10 gap-y-4 border-y py-4">

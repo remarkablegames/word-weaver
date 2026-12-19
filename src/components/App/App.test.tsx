@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { PUZZLES } from 'src/data/puzzles';
 import { loadGameBest, saveGameBest } from 'src/services/storage';
-import { pickNextStagePuzzle } from 'src/utils/puzzles';
+import { pickNewLettersPuzzle } from 'src/utils/puzzles';
 
 import { App } from '.';
 
@@ -39,7 +39,7 @@ describe('App', () => {
     vi.restoreAllMocks();
   });
 
-  it('plays a random 60-second game with keyboard, tiles, and feedback', async () => {
+  it('plays a random 30-second game with keyboard, tiles, and feedback', async () => {
     const user = userEvent.setup();
     saveGameBest(3);
     vi.spyOn(Math, 'random').mockReturnValue(0);
@@ -53,11 +53,11 @@ describe('App', () => {
     ).toBeVisible();
     expect(
       screen.getByRole('heading', {
-        name: 'Sixty seconds. Multiple puzzles.',
+        name: '30 seconds. Every word adds time.',
       }),
     ).toBeVisible();
-    expect(screen.getByText(/One minute/)).toBeVisible();
-    expect(screen.getByText('1:00')).toBeVisible();
+    expect(screen.getByText('Timed Puzzle')).toBeVisible();
+    expect(screen.getByText('0:30')).toBeVisible();
     expect(screen.getByText('Personal best')).toBeVisible();
     expect(screen.getByText('3')).toBeVisible();
     expect(screen.getByText('Word ledger')).toBeVisible();
@@ -67,7 +67,7 @@ describe('App', () => {
 
     expect(
       screen.getByRole('timer', { name: 'Time remaining' }),
-    ).toHaveTextContent('1:00');
+    ).toHaveTextContent('0:30');
     expect(
       screen.queryByRole('button', { name: 'Start game' }),
     ).not.toBeInTheDocument();
@@ -76,8 +76,9 @@ describe('App', () => {
     ).not.toBeInTheDocument();
     expect(screen.getByText(/next \+0/)).toBeVisible();
     expect(screen.getByText(/Type or tap letters/)).toBeVisible();
-    expect(screen.getByText('Stage 1')).toBeVisible();
-    expect(screen.getByText('0 / 5 words to next puzzle')).toBeVisible();
+    expect(
+      screen.getByRole('button', { name: 'New letters −4s' }),
+    ).toBeVisible();
 
     await user.keyboard('cod');
     expect(getWordDisplay()).toHaveTextContent('COD');
@@ -92,13 +93,12 @@ describe('App', () => {
     expect(screen.getByText(/Type or tap letters/)).toBeVisible();
 
     await user.keyboard('cod{Enter}');
-    expect(screen.getByText('Woven! COD: +1 point.')).toBeVisible();
+    expect(screen.getByText('Woven! COD: +1 point, +2s.')).toBeVisible();
     expect(screen.getByText(/next \+1/)).toBeVisible();
     expect(screen.getByText('1 word')).toBeVisible();
     expect(
       screen.getByRole('list', { name: 'Word ledger words' }),
     ).toHaveTextContent('cod');
-    expect(screen.getByText('1 / 5 words to next puzzle')).toBeVisible();
 
     await user.click(screen.getByRole('button', { name: 'Add letter C' }));
     await user.click(screen.getByRole('button', { name: 'Clear' }));
@@ -115,11 +115,10 @@ describe('App', () => {
     expect(getWordDisplay()).toHaveTextContent('CODE');
     await user.keyboard('{Enter}');
     expect(
-      screen.getByText('Woven! CODE: +2 points, +1 momentum.'),
+      screen.getByText('Woven! CODE: +2 points, +1 momentum, +3s.'),
     ).toBeVisible();
     expect(screen.getByText(/next \+2/)).toBeVisible();
     expect(screen.getByText('2 words')).toBeVisible();
-    expect(screen.getByText('2 / 5 words to next puzzle')).toBeVisible();
 
     await user.keyboard('cod{Enter}');
     expect(screen.getByText('COD is already in this game.')).toBeVisible();
@@ -162,7 +161,7 @@ describe('App', () => {
     ).toBeVisible();
     expect(
       screen.getByRole('timer', { name: 'Time remaining' }),
-    ).toHaveTextContent('1:00');
+    ).toHaveTextContent('0:30');
     expect(screen.queryByText('New personal best')).not.toBeInTheDocument();
     expect(screen.getByText(/next \+0/)).toBeVisible();
     expect(screen.getByText(/Type or tap letters/)).toBeVisible();
@@ -175,11 +174,11 @@ describe('App', () => {
     expect(loadGameBest()).toBe(1);
   });
 
-  it('advances to a harder puzzle after five words without resetting the clock', () => {
+  it('trades time for new letters while keeping score and chain', () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date('2026-01-01T00:00:00Z'));
     vi.spyOn(Math, 'random').mockReturnValue(0);
-    const nextPuzzle = pickNextStagePuzzle(PUZZLES, FIRST_PUZZLE, () => 0);
+    const nextPuzzle = pickNewLettersPuzzle(PUZZLES, FIRST_PUZZLE, () => 0);
     render(<App />);
 
     fireEvent.click(screen.getByRole('button', { name: 'Start game' }));
@@ -188,11 +187,15 @@ describe('App', () => {
     });
     expect(
       screen.getByRole('timer', { name: 'Time remaining' }),
-    ).toHaveTextContent('0:50');
+    ).toHaveTextContent('0:20');
 
-    for (const word of FIRST_PUZZLE.answers.slice(0, 5)) {
-      submitGuess(word);
-    }
+    submitGuess('cod');
+    expect(
+      screen.getByRole('timer', { name: 'Time remaining' }),
+    ).toHaveTextContent('0:22');
+    expect(screen.getByText('1 word')).toBeVisible();
+
+    fireEvent.click(screen.getByRole('button', { name: 'New letters −4s' }));
 
     expect(
       screen.getByRole('heading', {
@@ -201,29 +204,67 @@ describe('App', () => {
     ).toBeVisible();
     expect(
       screen.getByRole('timer', { name: 'Time remaining' }),
-    ).toHaveTextContent('0:50');
-    expect(screen.getByText('Stage 2')).toBeVisible();
-    expect(screen.getByText('0 / 5 words to next puzzle')).toBeVisible();
-    expect(
-      screen.getByText(/Puzzle cleared — next up: Puzzle No\./),
-    ).toBeVisible();
+    ).toHaveTextContent('0:18');
+    expect(screen.getByText('Fresh letters — −4s.')).toBeVisible();
     expect(screen.getByText('0 words')).toBeVisible();
     expect(screen.getByText('Words you find will collect here.')).toBeVisible();
+    expect(screen.getByText(/next \+1/)).toBeVisible();
 
     act(() => {
       vi.advanceTimersByTime(1000);
     });
     expect(
       screen.getByRole('timer', { name: 'Time remaining' }),
-    ).toHaveTextContent('0:49');
+    ).toHaveTextContent('0:17');
 
     fireEvent.click(screen.getByRole('button', { name: 'End game' }));
 
     const results = screen.getByRole('region', { name: 'Game complete' });
-    expect(within(results).getByText('Words found')).toBeVisible();
     expect(
       within(results).getByText('Words found').closest('div'),
-    ).toHaveTextContent('5');
+    ).toHaveTextContent('1');
+    expect(
+      within(results).getByText('Final score').closest('div'),
+    ).toHaveTextContent('1');
+  });
+
+  it('uses Space to swap letters when the page has focus, not a control', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-01-01T00:00:00Z'));
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    const nextPuzzle = pickNewLettersPuzzle(PUZZLES, FIRST_PUZZLE, () => 0);
+    render(<App />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Start game' }));
+    act(() => {
+      vi.advanceTimersByTime(10000);
+    });
+
+    fireEvent.keyDown(window, { key: ' ' });
+
+    expect(
+      screen.getByRole('heading', {
+        name: `Puzzle No. ${String(nextPuzzle.id).padStart(2, '0')}`,
+      }),
+    ).toBeVisible();
+    expect(
+      screen.getByRole('timer', { name: 'Time remaining' }),
+    ).toHaveTextContent('0:16');
+
+    const newLettersButton = screen.getByRole('button', {
+      name: 'New letters −4s',
+    });
+    newLettersButton.focus();
+    fireEvent.keyDown(newLettersButton, { key: ' ' });
+
+    expect(
+      screen.getByRole('heading', {
+        name: `Puzzle No. ${String(nextPuzzle.id).padStart(2, '0')}`,
+      }),
+    ).toBeVisible();
+    expect(
+      screen.getByRole('timer', { name: 'Time remaining' }),
+    ).toHaveTextContent('0:16');
   });
 
   it('announces warnings and finishes when the clock reaches zero', () => {
@@ -235,14 +276,6 @@ describe('App', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Start game' }));
 
     act(() => {
-      vi.advanceTimersByTime(30000);
-    });
-    expect(
-      screen.getByRole('timer', { name: 'Time remaining' }),
-    ).toHaveTextContent('0:30');
-    expect(screen.getByText('30 seconds remaining.')).toBeVisible();
-
-    act(() => {
       vi.advanceTimersByTime(20000);
     });
     expect(
@@ -251,7 +284,15 @@ describe('App', () => {
     expect(screen.getByText('10 seconds remaining.')).toBeVisible();
 
     act(() => {
-      vi.advanceTimersByTime(10000);
+      vi.advanceTimersByTime(5000);
+    });
+    expect(
+      screen.getByRole('timer', { name: 'Time remaining' }),
+    ).toHaveTextContent('0:05');
+    expect(screen.getByText('5 seconds remaining.')).toBeVisible();
+
+    act(() => {
+      vi.advanceTimersByTime(5000);
     });
     expect(
       screen.getByRole('heading', { name: 'Game complete' }),
@@ -274,7 +315,7 @@ describe('App', () => {
     });
     expect(
       screen.getByRole('timer', { name: 'Time remaining' }),
-    ).toHaveTextContent('0:50');
+    ).toHaveTextContent('0:20');
 
     const helpButton = screen.getByRole('button', { name: 'Instructions' });
     helpButton.focus();
@@ -291,7 +332,7 @@ describe('App', () => {
     });
     expect(
       screen.getByRole('timer', { name: 'Time remaining' }),
-    ).toHaveTextContent('0:40');
+    ).toHaveTextContent('0:10');
 
     fireEvent.click(screen.getByRole('button', { name: 'Got it' }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();

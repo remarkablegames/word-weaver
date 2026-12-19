@@ -1,10 +1,6 @@
 import type { Puzzle } from 'src/types/game';
 
-import {
-  getNextDifficulty,
-  pickNextStagePuzzle,
-  pickRandomPuzzle,
-} from './puzzles';
+import { pickNewLettersPuzzle, pickRandomPuzzle } from './puzzles';
 
 function makePuzzle(id: number, answerCount: number): Puzzle {
   return {
@@ -19,6 +15,7 @@ function makePuzzle(id: number, answerCount: number): Puzzle {
 
 const LIGHT_A = makePuzzle(1, 54);
 const LIGHT_B = makePuzzle(2, 10);
+const LIGHT_C = makePuzzle(7, 20);
 const STANDARD_A = makePuzzle(3, 55);
 const STANDARD_B = makePuzzle(4, 89);
 const DEEP_A = makePuzzle(5, 90);
@@ -27,6 +24,7 @@ const DEEP_B = makePuzzle(6, 120);
 const PUZZLES: readonly Puzzle[] = [
   LIGHT_A,
   LIGHT_B,
+  LIGHT_C,
   STANDARD_A,
   STANDARD_B,
   DEEP_A,
@@ -54,32 +52,26 @@ describe('pickRandomPuzzle', () => {
   });
 });
 
-describe('stage progression helpers', () => {
-  it('steps difficulty up and stays at deep', () => {
-    expect(getNextDifficulty('light')).toBe('standard');
-    expect(getNextDifficulty('standard')).toBe('deep');
-    expect(getNextDifficulty('deep')).toBe('deep');
+describe('pickNewLettersPuzzle', () => {
+  it('picks another puzzle from the same difficulty tier', () => {
+    expect(pickNewLettersPuzzle(PUZZLES, LIGHT_A, () => 0)).toBe(LIGHT_B);
+    expect(pickNewLettersPuzzle(PUZZLES, LIGHT_A, () => 0.99)).toBe(LIGHT_C);
+    expect(pickNewLettersPuzzle(PUZZLES, STANDARD_A, () => 0)).toBe(STANDARD_B);
+    expect(pickNewLettersPuzzle(PUZZLES, DEEP_A, () => 0)).toBe(DEEP_B);
   });
 
-  it('picks from the next difficulty tier', () => {
-    expect(pickNextStagePuzzle(PUZZLES, LIGHT_A, () => 0)).toBe(STANDARD_A);
-    expect(pickNextStagePuzzle(PUZZLES, LIGHT_A, () => 0.99)).toBe(STANDARD_B);
-    expect(pickNextStagePuzzle(PUZZLES, STANDARD_A, () => 0)).toBe(DEEP_A);
-    expect(pickNextStagePuzzle(PUZZLES, STANDARD_B, () => 0.99)).toBe(DEEP_B);
+  it('avoids repeating the current puzzle when possible', () => {
+    expect(pickNewLettersPuzzle(PUZZLES, LIGHT_B, () => 0)).toBe(LIGHT_A);
+    expect(pickNewLettersPuzzle(PUZZLES, DEEP_B, () => 0)).toBe(DEEP_A);
   });
 
-  it('picks another deep puzzle and avoids repeating the current one', () => {
-    expect(pickNextStagePuzzle(PUZZLES, DEEP_A, () => 0)).toBe(DEEP_B);
-    expect(pickNextStagePuzzle(PUZZLES, DEEP_B, () => 0)).toBe(DEEP_A);
+  it('falls back to all puzzles when the tier is empty', () => {
+    expect(pickNewLettersPuzzle([STANDARD_A], LIGHT_A, () => 0)).toBe(
+      STANDARD_A,
+    );
   });
 
-  it('falls back to all puzzles when the next tier is empty', () => {
-    const lightOnly = [LIGHT_A, LIGHT_B];
-
-    expect(pickNextStagePuzzle(lightOnly, LIGHT_A, () => 0)).toBe(LIGHT_B);
-  });
-
-  it('uses the full pool when the current puzzle is the only puzzle', () => {
-    expect(pickNextStagePuzzle([DEEP_A], DEEP_A, () => 0)).toBe(DEEP_A);
+  it('returns the current puzzle when it is the only one in its tier', () => {
+    expect(pickNewLettersPuzzle([DEEP_A], DEEP_A, () => 0)).toBe(DEEP_A);
   });
 });

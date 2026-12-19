@@ -21,6 +21,7 @@ export function App() {
     onBackspace: game.backspace,
     onClear: game.clear,
     onLetter: game.addLetter,
+    onNewLetters: game.newLetters,
     onSubmit: game.submit,
   });
 
@@ -67,8 +68,6 @@ export function App() {
                   onEnd={game.end}
                   remainingMs={game.remainingMs}
                   score={game.score}
-                  stage={game.stage}
-                  stageWords={game.stageWords}
                 />
                 <WordBuilder
                   input={game.input}
@@ -78,6 +77,7 @@ export function App() {
                   onBackspace={game.backspace}
                   onClear={game.clear}
                   onLetter={game.addLetter}
+                  onNewLetters={game.newLetters}
                   onShuffle={game.shuffle}
                   onSubmit={game.submit}
                 />

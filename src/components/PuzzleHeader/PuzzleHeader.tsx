@@ -17,7 +17,7 @@ export function PuzzleHeader({
             aria-hidden="true"
             className="bg-accent dark:bg-accent-bright inline-block size-2"
           />
-          Game · 60 seconds
+          Game · time bank
         </p>
         <div className="mt-2 flex flex-wrap items-baseline gap-x-4 gap-y-1">
           <h2
