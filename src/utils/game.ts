@@ -1,6 +1,6 @@
-import type { SprintStatus } from 'src/types/game';
+import type { GameStatus } from 'src/types/game';
 
-export const SPRINT_DURATION_MS = 60 * 1000;
+export const GAME_DURATION_MS = 60 * 1000;
 export const FINAL_STRETCH_MS = 15 * 1000;
 export const MAX_MOMENTUM_BONUS = 5;
 export const STAGE_WORD_GOAL = 5;
@@ -13,8 +13,8 @@ export function getStage(wordsFound: number) {
   return Math.floor(wordsFound / STAGE_WORD_GOAL) + 1;
 }
 
-export function isStageComplete(wordsInIssue: number) {
-  return wordsInIssue >= STAGE_WORD_GOAL;
+export function isStageComplete(wordsInPuzzle: number) {
+  return wordsInPuzzle >= STAGE_WORD_GOAL;
 }
 
 export function formatClock(remainingMs: number) {
@@ -29,13 +29,13 @@ export function isFinalStretch(remainingMs: number) {
   return remainingMs > 0 && remainingMs <= FINAL_STRETCH_MS;
 }
 
-export function getSprintAnnouncement(
-  status: SprintStatus,
+export function getGameAnnouncement(
+  status: GameStatus,
   remainingMs: number,
   score: number,
 ) {
   if (status === 'finished') {
-    return `Sprint complete. Final score ${String(score)}.`;
+    return `Game complete. Final score ${String(score)}.`;
   }
 
   if (status === 'running') {

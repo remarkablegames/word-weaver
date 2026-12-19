@@ -8,7 +8,7 @@
 [![test](https://github.com/remarkablegames/word-weaver/actions/workflows/test.yml/badge.svg)](https://github.com/remarkablegames/word-weaver/actions/workflows/test.yml)
 [![codecov](https://codecov.io/gh/remarkablegames/word-weaver/graph/badge.svg?token=DEr2eVeqdz)](https://codecov.io/gh/remarkablegames/word-weaver)
 
-🧵 **Word Weaver** is a 60-second word sprint where you find as many words as you can from a set of letters.
+🧵 **Word Weaver** is a 60-second word puzzle where you find as many words as you can from a set of letters.
 
 Play in your browser:
 
@@ -22,12 +22,12 @@ Or download for desktop:
 
 ## How to Play
 
-- **Sprint:** every sprint starts a fresh 60-second clock on a random set of letters.
-- **Stage goal:** find 5 words in an issue to clear it and advance to a harder puzzle.
+- **Puzzle:** every round starts a fresh 60-second clock on a random set of letters.
+- **Goal:** find 5 words in a puzzle to clear it and advance to a harder puzzle.
 - **Build words:** type letters or tap the letter tiles. Each tile can be used once per word. Words must be at least three letters long.
 - **Scoring:** a three-letter word is worth 1 point, and each extra letter adds 1 point (7 letters = 5 points). A seven-letter pangram earns a +3 bonus, for 8 points total.
 - **Momentum:** consecutive valid words earn a growing bonus. +1 for the second word in a row, up to +5. A wrong guess, duplicate, or word shorter than three letters resets the chain.
-- **Personal best:** your highest sprint score is saved locally. After a sprint ends, start another to get a new random issue and a fresh clock.
+- **Score:** your highest score is saved locally.
 - **Keyboard:** type letters, press <kbd>Enter</kbd> to add a word, <kbd>Backspace</kbd> to remove the last letter, and <kbd>Escape</kbd> to clear your input.
 
 ## Word Data

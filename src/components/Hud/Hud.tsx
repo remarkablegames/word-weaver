@@ -4,9 +4,9 @@ import {
   getNextMomentumBonus,
   isFinalStretch,
   STAGE_WORD_GOAL,
-} from 'src/utils/sprint';
+} from 'src/utils/game';
 
-export interface SprintHudProps {
+export interface HudProps {
   remainingMs: number;
   score: number;
   chain: number;
@@ -16,7 +16,7 @@ export interface SprintHudProps {
   onEnd: () => void;
 }
 
-export function SprintHud({
+export function Hud({
   bestScore,
   chain,
   onEnd,
@@ -24,13 +24,13 @@ export function SprintHud({
   score,
   stage,
   stageWords,
-}: SprintHudProps) {
+}: HudProps) {
   const finalStretch = isFinalStretch(remainingMs);
   const nextBonus = getNextMomentumBonus(chain);
 
   return (
     <section
-      aria-label="Sprint status"
+      aria-label="Game status"
       className="border-rule bg-paper-raised dark:border-rule-dark dark:bg-night-raised mb-6 rounded-sm border px-4 py-4 sm:px-5"
     >
       <dl className="grid grid-cols-2 gap-x-4 gap-y-4 sm:grid-cols-4">
@@ -85,7 +85,7 @@ export function SprintHud({
           </span>
           <span aria-hidden="true"> · </span>
           <span>
-            {stageWords} / {STAGE_WORD_GOAL} words to next issue
+            {stageWords} / {STAGE_WORD_GOAL} words to next puzzle
           </span>
         </p>
         <button
@@ -94,7 +94,7 @@ export function SprintHud({
           type="button"
         >
           <Icon name="stop" />
-          End sprint
+          End game
         </button>
       </div>
     </section>

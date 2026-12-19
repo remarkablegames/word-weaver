@@ -1,6 +1,6 @@
 export type Difficulty = 'light' | 'standard' | 'deep';
 export type MessageTone = 'success' | 'error' | 'info';
-export type SprintStatus = 'idle' | 'running' | 'finished';
+export type GameStatus = 'idle' | 'running' | 'finished';
 
 export interface Puzzle {
   id: number;
@@ -18,7 +18,7 @@ export interface LedgerEntry {
   word: string;
 }
 
-export interface SprintResult {
+export interface GameResult {
   score: number;
   wordsFound: number;
   longestChain: number;

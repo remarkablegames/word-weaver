@@ -1,30 +1,30 @@
 import { useState } from 'react';
 import { Header } from 'src/components/Header';
 import { HowToPlayDialog } from 'src/components/HowToPlayDialog';
-import { IssueHeader } from 'src/components/IssueHeader';
-import { SprintHud } from 'src/components/SprintHud';
-import { SprintResultsPanel } from 'src/components/SprintResultsPanel';
-import { SprintStartPanel } from 'src/components/SprintStartPanel';
+import { Hud } from 'src/components/Hud';
+import { PuzzleHeader } from 'src/components/PuzzleHeader';
+import { ResultsPanel } from 'src/components/ResultsPanel';
+import { StartPanel } from 'src/components/StartPanel';
 import { WordBuilder } from 'src/components/WordBuilder';
 import { WordLedger } from 'src/components/WordLedger';
+import { useGame } from 'src/hooks/useGame';
 import { useGameKeyboard } from 'src/hooks/useGameKeyboard';
-import { useSprintGame } from 'src/hooks/useSprintGame';
+import { getGameAnnouncement } from 'src/utils/game';
 import { getLedgerEntries } from 'src/utils/gameplay';
-import { getSprintAnnouncement } from 'src/utils/sprint';
 
 export function App() {
-  const sprint = useSprintGame();
+  const game = useGame();
   const [helpOpen, setHelpOpen] = useState(false);
 
   useGameKeyboard({
-    disabled: helpOpen || sprint.status !== 'running',
-    onBackspace: sprint.backspace,
-    onClear: sprint.clear,
-    onLetter: sprint.addLetter,
-    onSubmit: sprint.submit,
+    disabled: helpOpen || game.status !== 'running',
+    onBackspace: game.backspace,
+    onClear: game.clear,
+    onLetter: game.addLetter,
+    onSubmit: game.submit,
   });
 
-  const ledgerEntries = getLedgerEntries(sprint.puzzle, sprint.discoveries);
+  const ledgerEntries = getLedgerEntries(game.puzzle, game.discoveries);
 
   return (
     <div className="bg-paper text-ink selection:bg-accent/20 selection:text-ink dark:bg-night dark:text-cream dark:selection:bg-accent-bright/25 dark:selection:text-cream relative min-h-screen overflow-x-clip font-sans antialiased">
@@ -42,47 +42,44 @@ export function App() {
 
         <main className="mx-auto grid w-full max-w-6xl gap-10 px-4 py-8 sm:px-6 lg:grid-cols-[minmax(0,1fr)_19rem] lg:gap-12 lg:px-8 lg:py-12">
           <div className="min-w-0">
-            <IssueHeader
-              difficultyLabel={sprint.difficultyLabel}
-              puzzleNumber={sprint.puzzleNumber}
-              wordCount={sprint.totalWords}
+            <PuzzleHeader
+              difficultyLabel={game.difficultyLabel}
+              puzzleNumber={game.puzzleNumber}
+              wordCount={game.totalWords}
             />
 
-            {sprint.status === 'idle' ? (
-              <SprintStartPanel
-                bestScore={sprint.bestScore}
-                onStart={sprint.start}
-              />
-            ) : sprint.status === 'finished' ? (
-              <SprintResultsPanel
-                bestScore={sprint.bestScore}
-                isNewBest={sprint.isNewBest}
-                longestChain={sprint.longestChain}
-                onTryAgain={sprint.start}
-                score={sprint.score}
-                wordsFound={sprint.wordsFound}
+            {game.status === 'idle' ? (
+              <StartPanel bestScore={game.bestScore} onStart={game.start} />
+            ) : game.status === 'finished' ? (
+              <ResultsPanel
+                bestScore={game.bestScore}
+                isNewBest={game.isNewBest}
+                longestChain={game.longestChain}
+                onTryAgain={game.start}
+                score={game.score}
+                wordsFound={game.wordsFound}
               />
             ) : (
               <>
-                <SprintHud
-                  bestScore={sprint.bestScore}
-                  chain={sprint.chain}
-                  onEnd={sprint.end}
-                  remainingMs={sprint.remainingMs}
-                  score={sprint.score}
-                  stage={sprint.stage}
-                  stageWords={sprint.stageWords}
+                <Hud
+                  bestScore={game.bestScore}
+                  chain={game.chain}
+                  onEnd={game.end}
+                  remainingMs={game.remainingMs}
+                  score={game.score}
+                  stage={game.stage}
+                  stageWords={game.stageWords}
                 />
                 <WordBuilder
-                  input={sprint.input}
-                  inputError={sprint.inputError}
-                  letterOrder={sprint.letterOrder}
-                  message={sprint.message}
-                  onBackspace={sprint.backspace}
-                  onClear={sprint.clear}
-                  onLetter={sprint.addLetter}
-                  onShuffle={sprint.shuffle}
-                  onSubmit={sprint.submit}
+                  input={game.input}
+                  inputError={game.inputError}
+                  letterOrder={game.letterOrder}
+                  message={game.message}
+                  onBackspace={game.backspace}
+                  onClear={game.clear}
+                  onLetter={game.addLetter}
+                  onShuffle={game.shuffle}
+                  onSubmit={game.submit}
                 />
               </>
             )}
@@ -103,7 +100,7 @@ export function App() {
         className="sr-only"
         role="status"
       >
-        {getSprintAnnouncement(sprint.status, sprint.remainingMs, sprint.score)}
+        {getGameAnnouncement(game.status, game.remainingMs, game.score)}
       </p>
 
       {helpOpen && (

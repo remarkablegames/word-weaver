@@ -1,22 +1,22 @@
 import { act, renderHook } from '@testing-library/react';
 import { PUZZLES } from 'src/data/puzzles';
-import { loadSprintBest, saveSprintBest } from 'src/services/storage';
+import { loadGameBest, saveGameBest } from 'src/services/storage';
+import { GAME_DURATION_MS } from 'src/utils/game';
 import { pickNextStagePuzzle } from 'src/utils/puzzles';
 import { getDifficultyLabel } from 'src/utils/scoring';
-import { SPRINT_DURATION_MS } from 'src/utils/sprint';
 
-import { useSprintGame } from './useSprintGame';
+import { useGame } from './useGame';
 
 const FIRST_PUZZLE = PUZZLES[0];
 const SECOND_PUZZLE = PUZZLES[1];
 
-function typeWord(game: ReturnType<typeof useSprintGame>, word: string) {
+function typeWord(game: ReturnType<typeof useGame>, word: string) {
   for (const letter of word) {
     game.addLetter(letter);
   }
 }
 
-describe('useSprintGame', () => {
+describe('useGame', () => {
   beforeEach(() => {
     window.localStorage.clear();
     vi.useFakeTimers();
@@ -28,10 +28,10 @@ describe('useSprintGame', () => {
     vi.restoreAllMocks();
   });
 
-  it('loads the best score and exposes an idle random issue', () => {
-    saveSprintBest(7);
+  it('loads the best score and exposes an idle random puzzle', () => {
+    saveGameBest(7);
     vi.spyOn(Math, 'random').mockReturnValue(0);
-    const { result } = renderHook(() => useSprintGame());
+    const { result } = renderHook(() => useGame());
 
     expect(result.current.status).toBe('idle');
     expect(result.current.bestScore).toBe(7);
@@ -47,7 +47,7 @@ describe('useSprintGame', () => {
     expect(result.current.wordsFound).toBe(0);
     expect(result.current.stage).toBe(1);
     expect(result.current.stageWords).toBe(0);
-    expect(result.current.remainingMs).toBe(SPRINT_DURATION_MS);
+    expect(result.current.remainingMs).toBe(GAME_DURATION_MS);
     expect(result.current.input).toBe('');
     expect(result.current.discoveries).toEqual({});
     expect(result.current.message).toBeNull();
@@ -61,18 +61,18 @@ describe('useSprintGame', () => {
     expect(result.current.letterOrder).toBe(initialOrder);
   });
 
-  it('plays a sprint, saves a new best, and starts a random retry', () => {
+  it('plays a game, saves a new best, and starts a random retry', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0);
-    const { result } = renderHook(() => useSprintGame());
+    const { result } = renderHook(() => useGame());
 
     act(() => {
       result.current.start();
     });
     expect(result.current.status).toBe('running');
     expect(result.current.puzzle).toBe(FIRST_PUZZLE);
-    expect(result.current.remainingMs).toBe(SPRINT_DURATION_MS);
+    expect(result.current.remainingMs).toBe(GAME_DURATION_MS);
     expect(result.current.message?.text).toBe(
-      'Sprint started. 60 seconds on the clock — go!',
+      'Game started. 60 seconds on the clock — go!',
     );
 
     act(() => {
@@ -80,7 +80,7 @@ describe('useSprintGame', () => {
     });
     expect(result.current.message).toMatchObject({
       tone: 'error',
-      text: 'There is no Z tile in this issue.',
+      text: 'There is no Z tile in this puzzle.',
     });
 
     act(() => {
@@ -127,7 +127,7 @@ describe('useSprintGame', () => {
     expect(result.current.status).toBe('finished');
     expect(result.current.isNewBest).toBe(true);
     expect(result.current.bestScore).toBe(4);
-    expect(loadSprintBest()).toBe(4);
+    expect(loadGameBest()).toBe(4);
 
     act(() => {
       result.current.start();
@@ -135,7 +135,7 @@ describe('useSprintGame', () => {
     expect(result.current.status).toBe('running');
     expect(result.current.puzzle).toBe(SECOND_PUZZLE);
     expect(result.current.score).toBe(0);
-    expect(result.current.remainingMs).toBe(SPRINT_DURATION_MS);
+    expect(result.current.remainingMs).toBe(GAME_DURATION_MS);
     expect(result.current.bestScore).toBe(4);
 
     act(() => {
@@ -145,13 +145,13 @@ describe('useSprintGame', () => {
     });
     expect(result.current.isNewBest).toBe(false);
     expect(result.current.bestScore).toBe(4);
-    expect(loadSprintBest()).toBe(4);
+    expect(loadGameBest()).toBe(4);
   });
 
-  it('advances to a harder issue after five words without resetting the clock', () => {
+  it('advances to a harder puzzle after five words without resetting the clock', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0);
     const expectedPuzzle = pickNextStagePuzzle(PUZZLES, FIRST_PUZZLE, () => 0);
-    const { result } = renderHook(() => useSprintGame());
+    const { result } = renderHook(() => useGame());
 
     act(() => {
       result.current.start();
@@ -180,7 +180,7 @@ describe('useSprintGame', () => {
     expect(result.current.stageWords).toBe(0);
     expect(result.current.discoveries).toEqual({});
     expect(result.current.input).toBe('');
-    expect(result.current.message?.text).toContain('Issue cleared');
+    expect(result.current.message?.text).toContain('Puzzle cleared');
 
     act(() => {
       vi.advanceTimersByTime(1000);
@@ -196,7 +196,7 @@ describe('useSprintGame', () => {
       get: () => visibilityState,
     });
 
-    const { result } = renderHook(() => useSprintGame());
+    const { result } = renderHook(() => useGame());
 
     act(() => {
       result.current.start();
@@ -225,12 +225,12 @@ describe('useSprintGame', () => {
     expect(result.current.status).toBe('finished');
     expect(result.current.remainingMs).toBe(0);
     expect(result.current.isNewBest).toBe(false);
-    expect(loadSprintBest()).toBe(0);
+    expect(loadGameBest()).toBe(0);
   });
 
   it('cleans up its timer on unmount', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0);
-    const { result, unmount } = renderHook(() => useSprintGame());
+    const { result, unmount } = renderHook(() => useGame());
 
     act(() => {
       result.current.start();

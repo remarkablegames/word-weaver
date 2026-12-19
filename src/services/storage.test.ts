@@ -1,4 +1,4 @@
-import { loadSprintBest, saveSprintBest } from './storage';
+import { loadGameBest, saveGameBest } from './storage';
 
 const STORAGE_KEY = 'org.remarkablegames.word-weaver';
 
@@ -26,7 +26,7 @@ describe('storage', () => {
   });
 
   it('returns zero when nothing is stored', () => {
-    expect(loadSprintBest()).toBe(0);
+    expect(loadGameBest()).toBe(0);
   });
 
   it('returns zero when storage access throws', () => {
@@ -34,56 +34,56 @@ describe('storage', () => {
       throw new Error('blocked');
     });
 
-    expect(loadSprintBest()).toBe(0);
+    expect(loadGameBest()).toBe(0);
   });
 
   it('returns zero for malformed or unsupported payloads', () => {
     window.localStorage.setItem(STORAGE_KEY, '{');
-    expect(loadSprintBest()).toBe(0);
+    expect(loadGameBest()).toBe(0);
 
     writeStored(null);
-    expect(loadSprintBest()).toBe(0);
+    expect(loadGameBest()).toBe(0);
 
     writeStored([]);
-    expect(loadSprintBest()).toBe(0);
+    expect(loadGameBest()).toBe(0);
 
-    writeStored({ version: 2, sprintBest: 10 });
-    expect(loadSprintBest()).toBe(0);
+    writeStored({ version: 2, gameBest: 10 });
+    expect(loadGameBest()).toBe(0);
 
     writeStored({ version: 1 });
-    expect(loadSprintBest()).toBe(0);
+    expect(loadGameBest()).toBe(0);
   });
 
   it('rejects non-positive and non-integer best scores', () => {
-    writeStored({ version: 1, sprintBest: '5' });
-    expect(loadSprintBest()).toBe(0);
+    writeStored({ version: 1, gameBest: '5' });
+    expect(loadGameBest()).toBe(0);
 
-    writeStored({ version: 1, sprintBest: 1.5 });
-    expect(loadSprintBest()).toBe(0);
+    writeStored({ version: 1, gameBest: 1.5 });
+    expect(loadGameBest()).toBe(0);
 
-    writeStored({ version: 1, sprintBest: 0 });
-    expect(loadSprintBest()).toBe(0);
+    writeStored({ version: 1, gameBest: 0 });
+    expect(loadGameBest()).toBe(0);
 
-    writeStored({ version: 1, sprintBest: -3 });
-    expect(loadSprintBest()).toBe(0);
+    writeStored({ version: 1, gameBest: -3 });
+    expect(loadGameBest()).toBe(0);
   });
 
   it('loads a valid personal best', () => {
-    writeStored({ version: 1, sprintBest: 14 });
+    writeStored({ version: 1, gameBest: 14 });
 
-    expect(loadSprintBest()).toBe(14);
+    expect(loadGameBest()).toBe(14);
   });
 
   it('saves a personal best and preserves unrelated stored data', () => {
-    saveSprintBest(9);
-    expect(loadSprintBest()).toBe(9);
-    expect(readStored()).toEqual({ version: 1, sprintBest: 9 });
+    saveGameBest(9);
+    expect(loadGameBest()).toBe(9);
+    expect(readStored()).toEqual({ version: 1, gameBest: 9 });
 
-    writeStored({ version: 1, sprintBest: 9, legacy: 'keep' });
-    saveSprintBest(12);
+    writeStored({ version: 1, gameBest: 9, legacy: 'keep' });
+    saveGameBest(12);
     expect(readStored()).toEqual({
       version: 1,
-      sprintBest: 12,
+      gameBest: 12,
       legacy: 'keep',
     });
   });
@@ -94,7 +94,7 @@ describe('storage', () => {
     });
 
     expect(() => {
-      saveSprintBest(5);
+      saveGameBest(5);
     }).not.toThrow();
   });
 });

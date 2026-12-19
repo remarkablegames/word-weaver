@@ -31,14 +31,14 @@ export function HowToPlayDialog({ onClose }: HowToPlayDialogProps) {
 
         <div>
           <h3 className="text-accent dark:text-accent-bright text-sm font-semibold tracking-[0.14em] uppercase">
-            Sprint
+            Game
           </h3>
           <p className="text-ink-muted dark:text-cream-muted mt-1.5 text-sm leading-relaxed">
-            Every sprint picks a random issue and starts a fresh 60-second
-            clock. Find 5 words in an issue to clear it and move on to a harder
-            issue — the clock, score, and chain carry over. There is no pause,
-            so the clock keeps running if you switch tabs or open this guide.
-            Your best score is saved locally.
+            Every game picks a random puzzle and starts a fresh 60-second clock.
+            Find 5 words in a puzzle to clear it and move on to a harder puzzle
+            — the clock, score, and chain carry over. There is no pause, so the
+            clock keeps running if you switch tabs or open this guide. Your best
+            score is saved locally.
           </p>
         </div>
 

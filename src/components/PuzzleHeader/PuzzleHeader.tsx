@@ -1,14 +1,14 @@
-export interface IssueHeaderProps {
+export interface PuzzleHeaderProps {
   puzzleNumber: number;
   difficultyLabel: string;
   wordCount: number;
 }
 
-export function IssueHeader({
+export function PuzzleHeader({
   difficultyLabel,
   puzzleNumber,
   wordCount,
-}: IssueHeaderProps) {
+}: PuzzleHeaderProps) {
   return (
     <header className="border-ink dark:border-cream mb-6 flex flex-wrap items-end justify-between gap-4 border-b-2 pb-4">
       <div>
@@ -17,14 +17,14 @@ export function IssueHeader({
             aria-hidden="true"
             className="bg-accent dark:bg-accent-bright inline-block size-2"
           />
-          Sprint · 60 seconds
+          Game · 60 seconds
         </p>
         <div className="mt-2 flex flex-wrap items-baseline gap-x-4 gap-y-1">
           <h2
             className="font-serif text-4xl leading-none font-semibold tracking-tight sm:text-5xl"
-            id="issue-heading"
+            id="puzzle-heading"
           >
-            Issue No. {String(puzzleNumber).padStart(2, '0')}
+            Puzzle No. {String(puzzleNumber).padStart(2, '0')}
           </h2>
           <p className="text-ink-muted dark:text-cream-muted text-sm font-medium tracking-[0.14em] uppercase">
             {difficultyLabel} <span aria-hidden="true">·</span> {wordCount}{' '}

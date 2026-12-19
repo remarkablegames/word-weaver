@@ -1,15 +1,15 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
-import { SprintResultsPanel } from './SprintResultsPanel';
+import { ResultsPanel } from './ResultsPanel';
 
-describe('SprintResultsPanel', () => {
+describe('ResultsPanel', () => {
   it('shows results, a new-best badge, and the retry action', async () => {
     const user = userEvent.setup();
     const onTryAgain = vi.fn();
 
     render(
-      <SprintResultsPanel
+      <ResultsPanel
         bestScore={12}
         isNewBest
         longestChain={3}
@@ -20,7 +20,7 @@ describe('SprintResultsPanel', () => {
     );
 
     expect(
-      screen.getByRole('heading', { name: 'Sprint complete' }),
+      screen.getByRole('heading', { name: 'Game complete' }),
     ).toBeVisible();
     expect(screen.getByText('New personal best')).toBeVisible();
     expect(screen.getByText('Words found')).toBeVisible();
@@ -28,7 +28,7 @@ describe('SprintResultsPanel', () => {
     expect(screen.getByText('5')).toBeVisible();
     expect(screen.getByText('3')).toBeVisible();
     expect(
-      screen.getByText('Every sprint starts on a fresh random issue.'),
+      screen.getByText('Every game starts on a fresh random puzzle.'),
     ).toBeVisible();
 
     await user.click(screen.getByRole('button', { name: 'Try again' }));
@@ -37,7 +37,7 @@ describe('SprintResultsPanel', () => {
 
   it('omits the new-best badge when not a personal best', () => {
     render(
-      <SprintResultsPanel
+      <ResultsPanel
         bestScore={20}
         isNewBest={false}
         longestChain={1}

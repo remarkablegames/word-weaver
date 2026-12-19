@@ -1,7 +1,7 @@
 import type { Puzzle } from 'src/types/game';
 import { getInitialLetterOrder } from 'src/utils/gameplay';
 
-import { createSprintState, sprintReducer } from './sprint';
+import { createGameState, gameReducer } from './game';
 
 const PUZZLE: Puzzle = {
   id: 3,
@@ -15,27 +15,27 @@ const NEXT_PUZZLE: Puzzle = {
   answers: ['inlet', 'islet', 'listen', 'lister', 'tinsel'],
 };
 
-function startSprint(bestScore = 0) {
-  return sprintReducer(createSprintState(PUZZLE), {
+function startGame(bestScore = 0) {
+  return gameReducer(createGameState(PUZZLE), {
     type: 'start',
     puzzle: PUZZLE,
     bestScore,
   });
 }
 
-function typeWord(state: ReturnType<typeof startSprint>, word: string) {
+function typeWord(state: ReturnType<typeof startGame>, word: string) {
   let next = state;
 
   for (const letter of word) {
-    next = sprintReducer(next, { type: 'letter', letter, puzzle: PUZZLE });
+    next = gameReducer(next, { type: 'letter', letter, puzzle: PUZZLE });
   }
 
   return next;
 }
 
-describe('sprintReducer', () => {
-  it('creates an idle sprint state', () => {
-    expect(createSprintState(PUZZLE)).toMatchObject({
+describe('gameReducer', () => {
+  it('creates an idle game state', () => {
+    expect(createGameState(PUZZLE)).toMatchObject({
       puzzleId: 3,
       status: 'idle',
       discoveries: {},
@@ -53,7 +53,7 @@ describe('sprintReducer', () => {
   });
 
   it('starts a fresh 60-second run', () => {
-    const state = startSprint(4);
+    const state = startGame(4);
 
     expect(state).toMatchObject({
       puzzleId: 3,
@@ -68,7 +68,7 @@ describe('sprintReducer', () => {
       message: {
         id: 1,
         tone: 'info',
-        text: 'Sprint started. 60 seconds on the clock — go!',
+        text: 'Game started. 60 seconds on the clock — go!',
       },
       messageId: 1,
       inputError: false,
@@ -76,12 +76,12 @@ describe('sprintReducer', () => {
     expect(state.letterOrder).toBe(getInitialLetterOrder(PUZZLE));
 
     const typed = typeWord(state, 'ag');
-    const errored = sprintReducer(typed, {
+    const errored = gameReducer(typed, {
       type: 'submit',
       puzzle: PUZZLE,
       nextPuzzle: NEXT_PUZZLE,
     });
-    const restarted = sprintReducer(errored, {
+    const restarted = gameReducer(errored, {
       type: 'start',
       puzzle: PUZZLE,
       bestScore: 0,
@@ -92,25 +92,25 @@ describe('sprintReducer', () => {
     expect(restarted.inputError).toBe(false);
   });
 
-  it('ignores finish outside a running sprint', () => {
-    const idle = createSprintState(PUZZLE);
-    expect(sprintReducer(idle, { type: 'finish' })).toBe(idle);
+  it('ignores finish outside a running game', () => {
+    const idle = createGameState(PUZZLE);
+    expect(gameReducer(idle, { type: 'finish' })).toBe(idle);
 
-    const finished = sprintReducer(startSprint(), { type: 'finish' });
-    expect(sprintReducer(finished, { type: 'finish' })).toBe(finished);
+    const finished = gameReducer(startGame(), { type: 'finish' });
+    expect(gameReducer(finished, { type: 'finish' })).toBe(finished);
   });
 
-  it('ignores gameplay actions outside a running sprint', () => {
-    const idle = createSprintState(PUZZLE);
+  it('ignores gameplay actions outside a running game', () => {
+    const idle = createGameState(PUZZLE);
 
     expect(
-      sprintReducer(idle, { type: 'letter', letter: 'a', puzzle: PUZZLE }),
+      gameReducer(idle, { type: 'letter', letter: 'a', puzzle: PUZZLE }),
     ).toBe(idle);
-    expect(sprintReducer(idle, { type: 'backspace' })).toBe(idle);
-    expect(sprintReducer(idle, { type: 'clear' })).toBe(idle);
-    expect(sprintReducer(idle, { type: 'shuffle' })).toBe(idle);
+    expect(gameReducer(idle, { type: 'backspace' })).toBe(idle);
+    expect(gameReducer(idle, { type: 'clear' })).toBe(idle);
+    expect(gameReducer(idle, { type: 'shuffle' })).toBe(idle);
     expect(
-      sprintReducer(idle, {
+      gameReducer(idle, {
         type: 'submit',
         puzzle: PUZZLE,
         nextPuzzle: NEXT_PUZZLE,
@@ -119,19 +119,19 @@ describe('sprintReducer', () => {
   });
 
   it('handles letters, backspace, clear, and shuffle while running', () => {
-    let state = startSprint();
+    let state = startGame();
 
-    state = sprintReducer(state, {
+    state = gameReducer(state, {
       type: 'letter',
       letter: 'z',
       puzzle: PUZZLE,
     });
     expect(state.message).toMatchObject({
       tone: 'error',
-      text: 'There is no Z tile in this issue.',
+      text: 'There is no Z tile in this puzzle.',
     });
 
-    state = sprintReducer(state, {
+    state = gameReducer(state, {
       type: 'letter',
       letter: 'a',
       puzzle: PUZZLE,
@@ -139,7 +139,7 @@ describe('sprintReducer', () => {
     expect(state.input).toBe('a');
     expect(state.message).toBeNull();
 
-    const duplicate = sprintReducer(state, {
+    const duplicate = gameReducer(state, {
       type: 'letter',
       letter: 'a',
       puzzle: PUZZLE,
@@ -149,13 +149,13 @@ describe('sprintReducer', () => {
       text: 'A is already in your word.',
     });
 
-    const shortState = sprintReducer(typeWord(state, 'ag'), {
+    const shortState = gameReducer(typeWord(state, 'ag'), {
       type: 'submit',
       puzzle: PUZZLE,
       nextPuzzle: NEXT_PUZZLE,
     });
     expect(shortState.inputError).toBe(true);
-    const recovered = sprintReducer(shortState, {
+    const recovered = gameReducer(shortState, {
       type: 'letter',
       letter: 'e',
       puzzle: PUZZLE,
@@ -163,23 +163,23 @@ describe('sprintReducer', () => {
     expect(recovered.input).toBe('age');
     expect(recovered.inputError).toBe(false);
 
-    const backspaced = sprintReducer(recovered, { type: 'backspace' });
+    const backspaced = gameReducer(recovered, { type: 'backspace' });
     expect(backspaced.input).toBe('ag');
     expect(backspaced.message).toBeNull();
 
-    const cleared = sprintReducer(backspaced, { type: 'clear' });
+    const cleared = gameReducer(backspaced, { type: 'clear' });
     expect(cleared.input).toBe('');
     expect(cleared.message).toBeNull();
     expect(cleared.inputError).toBe(false);
   });
 
   it('returns the same state on empty backspace, clear, and submit', () => {
-    const state = startSprint();
+    const state = startGame();
 
-    expect(sprintReducer(state, { type: 'backspace' })).toBe(state);
-    expect(sprintReducer(state, { type: 'clear' })).toBe(state);
+    expect(gameReducer(state, { type: 'backspace' })).toBe(state);
+    expect(gameReducer(state, { type: 'clear' })).toBe(state);
     expect(
-      sprintReducer(state, {
+      gameReducer(state, {
         type: 'submit',
         puzzle: PUZZLE,
         nextPuzzle: NEXT_PUZZLE,
@@ -188,12 +188,12 @@ describe('sprintReducer', () => {
   });
 
   it('clears feedback on clear after an error', () => {
-    const shortState = sprintReducer(typeWord(startSprint(), 'ag'), {
+    const shortState = gameReducer(typeWord(startGame(), 'ag'), {
       type: 'submit',
       puzzle: PUZZLE,
       nextPuzzle: NEXT_PUZZLE,
     });
-    const cleared = sprintReducer(shortState, { type: 'clear' });
+    const cleared = gameReducer(shortState, { type: 'clear' });
 
     expect(cleared.input).toBe('');
     expect(cleared.message).toBeNull();
@@ -201,8 +201,8 @@ describe('sprintReducer', () => {
   });
 
   it('shuffles letters while running', () => {
-    const state = startSprint();
-    const shuffled = sprintReducer(state, {
+    const state = startGame();
+    const shuffled = gameReducer(state, {
       type: 'shuffle',
       random: () => 0,
     });
@@ -210,15 +210,15 @@ describe('sprintReducer', () => {
     expect(Array.from(shuffled.letterOrder).sort().join('')).toBe(
       PUZZLE.letters,
     );
-    expect(sprintReducer(state, { type: 'shuffle' })).toHaveProperty(
+    expect(gameReducer(state, { type: 'shuffle' })).toHaveProperty(
       'letterOrder',
     );
   });
 
   it('scores words with momentum and pangram bonuses', () => {
-    const started = startSprint();
+    const started = startGame();
 
-    const first = sprintReducer(typeWord(started, 'age'), {
+    const first = gameReducer(typeWord(started, 'age'), {
       type: 'submit',
       puzzle: PUZZLE,
       nextPuzzle: NEXT_PUZZLE,
@@ -233,7 +233,7 @@ describe('sprintReducer', () => {
       message: { tone: 'success', text: 'Woven! AGE: +1 point.' },
     });
 
-    const second = sprintReducer(typeWord(first, 'airs'), {
+    const second = gameReducer(typeWord(first, 'airs'), {
       type: 'submit',
       puzzle: PUZZLE,
       nextPuzzle: NEXT_PUZZLE,
@@ -250,7 +250,7 @@ describe('sprintReducer', () => {
       },
     });
 
-    const third = sprintReducer(typeWord(second, 'gainers'), {
+    const third = gameReducer(typeWord(second, 'gainers'), {
       type: 'submit',
       puzzle: PUZZLE,
       nextPuzzle: NEXT_PUZZLE,
@@ -267,11 +267,11 @@ describe('sprintReducer', () => {
     });
   });
 
-  it('advances to the next issue after five words while keeping score and chain', () => {
-    let state = startSprint();
+  it('advances to the next puzzle after five words while keeping score and chain', () => {
+    let state = startGame();
 
     for (const word of PUZZLE.answers.slice(0, 4)) {
-      state = sprintReducer(typeWord(state, word), {
+      state = gameReducer(typeWord(state, word), {
         type: 'submit',
         puzzle: PUZZLE,
         nextPuzzle: NEXT_PUZZLE,
@@ -284,7 +284,7 @@ describe('sprintReducer', () => {
       score: 15,
     });
 
-    const advanced = sprintReducer(typeWord(state, 'gainers'), {
+    const advanced = gameReducer(typeWord(state, 'gainers'), {
       type: 'submit',
       puzzle: PUZZLE,
       nextPuzzle: NEXT_PUZZLE,
@@ -301,25 +301,25 @@ describe('sprintReducer', () => {
       inputError: false,
       message: {
         tone: 'success',
-        text: 'Woven! GAINERS: +8 points, +4 momentum — pangram. Issue cleared — next up: Issue No. 04.',
+        text: 'Woven! GAINERS: +8 points, +4 momentum — pangram. Puzzle cleared — next up: Puzzle No. 04.',
       },
     });
     expect(advanced.letterOrder).toBe(getInitialLetterOrder(NEXT_PUZZLE));
   });
 
   it('resets the chain on short, invalid, and duplicate submissions', () => {
-    const started = startSprint();
-    const scored = sprintReducer(typeWord(started, 'age'), {
+    const started = startGame();
+    const scored = gameReducer(typeWord(started, 'age'), {
       type: 'submit',
       puzzle: PUZZLE,
       nextPuzzle: NEXT_PUZZLE,
     });
-    const chained = sprintReducer(typeWord(scored, 'airs'), {
+    const chained = gameReducer(typeWord(scored, 'airs'), {
       type: 'submit',
       puzzle: PUZZLE,
       nextPuzzle: NEXT_PUZZLE,
     });
-    const shortSubmission = sprintReducer(typeWord(chained, 'a'), {
+    const shortSubmission = gameReducer(typeWord(chained, 'a'), {
       type: 'submit',
       puzzle: PUZZLE,
       nextPuzzle: NEXT_PUZZLE,
@@ -336,7 +336,7 @@ describe('sprintReducer', () => {
       },
     });
 
-    const invalid = sprintReducer(typeWord(shortSubmission, 'gs'), {
+    const invalid = gameReducer(typeWord(shortSubmission, 'gs'), {
       type: 'submit',
       puzzle: PUZZLE,
       nextPuzzle: NEXT_PUZZLE,
@@ -351,8 +351,8 @@ describe('sprintReducer', () => {
       },
     });
 
-    const duplicate = sprintReducer(
-      typeWord(sprintReducer(invalid, { type: 'clear' }), 'age'),
+    const duplicate = gameReducer(
+      typeWord(gameReducer(invalid, { type: 'clear' }), 'age'),
       {
         type: 'submit',
         puzzle: PUZZLE,
@@ -366,20 +366,20 @@ describe('sprintReducer', () => {
       score: 4,
       message: {
         tone: 'info',
-        text: 'AGE is already in this sprint.',
+        text: 'AGE is already in this game.',
       },
     });
   });
 
   it('caps the momentum bonus at five', () => {
     const state = {
-      ...startSprint(0),
+      ...startGame(0),
       chain: 5,
       longestChain: 5,
       score: 10,
       input: 'age',
     };
-    const result = sprintReducer(state, {
+    const result = gameReducer(state, {
       type: 'submit',
       puzzle: PUZZLE,
       nextPuzzle: NEXT_PUZZLE,
@@ -392,12 +392,12 @@ describe('sprintReducer', () => {
   });
 
   it('finishes with or without a new personal best', () => {
-    const scored = sprintReducer(typeWord(startSprint(0), 'age'), {
+    const scored = gameReducer(typeWord(startGame(0), 'age'), {
       type: 'submit',
       puzzle: PUZZLE,
       nextPuzzle: NEXT_PUZZLE,
     });
-    const newBest = sprintReducer(scored, { type: 'finish' });
+    const newBest = gameReducer(scored, { type: 'finish' });
 
     expect(newBest).toMatchObject({
       status: 'finished',
@@ -406,7 +406,7 @@ describe('sprintReducer', () => {
       inputError: false,
     });
 
-    const noBest = sprintReducer(
+    const noBest = gameReducer(
       { ...scored, bestBefore: 5 },
       { type: 'finish' },
     );

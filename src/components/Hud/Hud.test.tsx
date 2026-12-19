@@ -1,15 +1,15 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
-import { SprintHud } from './SprintHud';
+import { Hud } from './Hud';
 
-describe('SprintHud', () => {
-  it('shows running stats, stage progress, and handles ending the sprint', async () => {
+describe('Hud', () => {
+  it('shows running stats, stage progress, and handles ending the game', async () => {
     const user = userEvent.setup();
     const onEnd = vi.fn();
 
     render(
-      <SprintHud
+      <Hud
         bestScore={9}
         chain={2}
         onEnd={onEnd}
@@ -28,15 +28,15 @@ describe('SprintHud', () => {
     expect(screen.getByText('Best')).toBeVisible();
     expect(screen.getByText('9')).toBeVisible();
     expect(screen.getByText('Stage 1')).toBeVisible();
-    expect(screen.getByText('2 / 5 words to next issue')).toBeVisible();
+    expect(screen.getByText('2 / 5 words to next puzzle')).toBeVisible();
 
-    await user.click(screen.getByRole('button', { name: 'End sprint' }));
+    await user.click(screen.getByRole('button', { name: 'End game' }));
     expect(onEnd).toHaveBeenCalledTimes(1);
   });
 
   it('highlights the final stretch and caps the next momentum bonus', () => {
     render(
-      <SprintHud
+      <Hud
         bestScore={0}
         chain={7}
         onEnd={vi.fn()}
@@ -52,6 +52,6 @@ describe('SprintHud', () => {
     expect(timer).toHaveClass('text-accent');
     expect(screen.getByText(/next \+5/)).toBeVisible();
     expect(screen.getByText('Stage 2')).toBeVisible();
-    expect(screen.getByText('4 / 5 words to next issue')).toBeVisible();
+    expect(screen.getByText('4 / 5 words to next puzzle')).toBeVisible();
   });
 });

@@ -1,4 +1,5 @@
-import type { Message, Puzzle, SprintStatus } from 'src/types/game';
+import type { GameStatus, Message, Puzzle } from 'src/types/game';
+import { getNextMomentumBonus, isStageComplete } from 'src/utils/game';
 import {
   addLetterToInput,
   classifyGuess,
@@ -6,11 +7,10 @@ import {
   shuffleLetters,
 } from 'src/utils/gameplay';
 import { createMessage } from 'src/utils/messages';
-import { getNextMomentumBonus, isStageComplete } from 'src/utils/sprint';
 
-export interface SprintState {
+export interface GameState {
   puzzleId: number;
-  status: SprintStatus;
+  status: GameStatus;
   discoveries: Record<string, true>;
   input: string;
   letterOrder: string;
@@ -25,7 +25,7 @@ export interface SprintState {
   inputError: boolean;
 }
 
-export type SprintAction =
+export type GameAction =
   | { type: 'start'; puzzle: Puzzle; bestScore: number }
   | { type: 'letter'; letter: string; puzzle: Puzzle }
   | { type: 'backspace' }
@@ -34,7 +34,7 @@ export type SprintAction =
   | { type: 'submit'; puzzle: Puzzle; nextPuzzle: Puzzle }
   | { type: 'finish' };
 
-export function createSprintState(puzzle: Puzzle): SprintState {
+export function createGameState(puzzle: Puzzle): GameState {
   return {
     puzzleId: puzzle.id,
     status: 'idle',
@@ -54,10 +54,10 @@ export function createSprintState(puzzle: Puzzle): SprintState {
 }
 
 function withMessage(
-  state: SprintState,
+  state: GameState,
   tone: Message['tone'],
   text: string,
-): SprintState {
+): GameState {
   return {
     ...state,
     ...createMessage(state.messageId, tone, text),
@@ -65,20 +65,17 @@ function withMessage(
   };
 }
 
-export function sprintReducer(
-  state: SprintState,
-  action: SprintAction,
-): SprintState {
+export function gameReducer(state: GameState, action: GameAction): GameState {
   switch (action.type) {
     case 'start': {
       return {
-        ...createSprintState(action.puzzle),
+        ...createGameState(action.puzzle),
         status: 'running',
         bestBefore: action.bestScore,
         ...createMessage(
           state.messageId,
           'info',
-          'Sprint started. 60 seconds on the clock — go!',
+          'Game started. 60 seconds on the clock — go!',
         ),
       };
     }
@@ -116,7 +113,7 @@ export function sprintReducer(
           state,
           'error',
           result.reason === 'unknown-letter'
-            ? `There is no ${upperLetter} tile in this issue.`
+            ? `There is no ${upperLetter} tile in this puzzle.`
             : `${upperLetter} is already in your word.`,
         );
       }
@@ -193,7 +190,7 @@ export function sprintReducer(
           ...withMessage(
             state,
             'info',
-            `${upperWord} is already in this sprint.`,
+            `${upperWord} is already in this game.`,
           ),
           input: '',
           chain: 0,
@@ -219,13 +216,13 @@ export function sprintReducer(
       const nextPuzzle = action.nextPuzzle;
 
       if (isStageComplete(Object.keys(discoveries).length)) {
-        const nextIssueNumber = String(nextPuzzle.id).padStart(2, '0');
+        const nextPuzzleNumber = String(nextPuzzle.id).padStart(2, '0');
 
         return {
           ...withMessage(
             state,
             'success',
-            `${wordMessage} Issue cleared — next up: Issue No. ${nextIssueNumber}.`,
+            `${wordMessage} Puzzle cleared — next up: Puzzle No. ${nextPuzzleNumber}.`,
           ),
           puzzleId: nextPuzzle.id,
           discoveries: {},

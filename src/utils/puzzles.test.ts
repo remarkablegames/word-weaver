@@ -68,7 +68,7 @@ describe('stage progression helpers', () => {
     expect(pickNextStagePuzzle(PUZZLES, STANDARD_B, () => 0.99)).toBe(DEEP_B);
   });
 
-  it('picks another deep issue and avoids repeating the current one', () => {
+  it('picks another deep puzzle and avoids repeating the current one', () => {
     expect(pickNextStagePuzzle(PUZZLES, DEEP_A, () => 0)).toBe(DEEP_B);
     expect(pickNextStagePuzzle(PUZZLES, DEEP_B, () => 0)).toBe(DEEP_A);
   });
@@ -79,7 +79,7 @@ describe('stage progression helpers', () => {
     expect(pickNextStagePuzzle(lightOnly, LIGHT_A, () => 0)).toBe(LIGHT_B);
   });
 
-  it('uses the full pool when the current issue is the only puzzle', () => {
+  it('uses the full pool when the current puzzle is the only puzzle', () => {
     expect(pickNextStagePuzzle([DEEP_A], DEEP_A, () => 0)).toBe(DEEP_A);
   });
 });

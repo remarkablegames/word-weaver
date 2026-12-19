@@ -1,1 +1,0 @@
-export { SprintResultsPanel } from './SprintResultsPanel';

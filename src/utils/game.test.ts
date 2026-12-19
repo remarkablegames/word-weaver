@@ -1,17 +1,17 @@
 import {
   FINAL_STRETCH_MS,
   formatClock,
+  GAME_DURATION_MS,
+  getGameAnnouncement,
   getNextMomentumBonus,
-  getSprintAnnouncement,
   getStage,
   isFinalStretch,
   isStageComplete,
   MAX_MOMENTUM_BONUS,
-  SPRINT_DURATION_MS,
   STAGE_WORD_GOAL,
-} from './sprint';
+} from './game';
 
-describe('sprint helpers', () => {
+describe('game helpers', () => {
   it('caps the momentum bonus at five', () => {
     expect(MAX_MOMENTUM_BONUS).toBe(5);
     expect(getNextMomentumBonus(0)).toBe(0);
@@ -34,7 +34,7 @@ describe('sprint helpers', () => {
   });
 
   it('formats a 60-second countdown clock', () => {
-    expect(SPRINT_DURATION_MS).toBe(60000);
+    expect(GAME_DURATION_MS).toBe(60000);
     expect(formatClock(60000)).toBe('1:00');
     expect(formatClock(65000)).toBe('1:05');
     expect(formatClock(5000)).toBe('0:05');
@@ -49,17 +49,17 @@ describe('sprint helpers', () => {
     expect(isFinalStretch(15001)).toBe(false);
   });
 
-  it('announces limited sprint warnings and completion', () => {
-    expect(getSprintAnnouncement('idle', 60000, 0)).toBe('');
-    expect(getSprintAnnouncement('running', 45000, 3)).toBe('');
-    expect(getSprintAnnouncement('running', 30000, 3)).toBe(
+  it('announces limited game warnings and completion', () => {
+    expect(getGameAnnouncement('idle', 60000, 0)).toBe('');
+    expect(getGameAnnouncement('running', 45000, 3)).toBe('');
+    expect(getGameAnnouncement('running', 30000, 3)).toBe(
       '30 seconds remaining.',
     );
-    expect(getSprintAnnouncement('running', 10000, 3)).toBe(
+    expect(getGameAnnouncement('running', 10000, 3)).toBe(
       '10 seconds remaining.',
     );
-    expect(getSprintAnnouncement('finished', 0, 12)).toBe(
-      'Sprint complete. Final score 12.',
+    expect(getGameAnnouncement('finished', 0, 12)).toBe(
+      'Game complete. Final score 12.',
     );
   });
 });

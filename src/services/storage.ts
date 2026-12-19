@@ -2,7 +2,7 @@ const STORAGE_KEY = 'org.remarkablegames.word-weaver';
 
 interface StoredData {
   version: number;
-  sprintBest?: number;
+  gameBest?: number;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -45,13 +45,13 @@ function saveStored(data: StoredData) {
   }
 }
 
-export function loadSprintBest(): number {
+export function loadGameBest(): number {
   const stored = loadStored();
   if (!stored) {
     return 0;
   }
 
-  const best = stored.sprintBest;
+  const best = stored.gameBest;
   if (typeof best !== 'number' || !Number.isInteger(best) || best <= 0) {
     return 0;
   }
@@ -59,7 +59,7 @@ export function loadSprintBest(): number {
   return best;
 }
 
-export function saveSprintBest(score: number) {
+export function saveGameBest(score: number) {
   const stored = loadStored() ?? { version: 1 };
-  saveStored({ ...stored, version: 1, sprintBest: score });
+  saveStored({ ...stored, version: 1, gameBest: score });
 }

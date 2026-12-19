@@ -1,32 +1,32 @@
 import { Icon } from 'src/components/Icon';
-import type { SprintResult } from 'src/types/game';
+import type { GameResult } from 'src/types/game';
 
-export interface SprintResultsPanelProps extends SprintResult {
+export interface ResultsPanelProps extends GameResult {
   bestScore: number;
   onTryAgain: () => void;
 }
 
-export function SprintResultsPanel({
+export function ResultsPanel({
   bestScore,
   isNewBest,
   longestChain,
   onTryAgain,
   score,
   wordsFound,
-}: SprintResultsPanelProps) {
+}: ResultsPanelProps) {
   return (
     <section
-      aria-labelledby="sprint-results-heading"
+      aria-labelledby="game-results-heading"
       className="border-ink bg-paper-raised dark:border-cream dark:bg-night-raised rounded-sm border-2 p-6 shadow-[5px_5px_0_0_var(--color-accent)] sm:p-8 dark:shadow-[5px_5px_0_0_var(--color-accent-bright)]"
     >
       <p className="text-accent dark:text-accent-bright text-sm font-semibold tracking-[0.18em] uppercase">
-        Sprint results
+        Game results
       </p>
       <h3
         className="mt-2 font-serif text-4xl leading-none font-semibold tracking-tight"
-        id="sprint-results-heading"
+        id="game-results-heading"
       >
-        Sprint complete
+        Game complete
       </h3>
 
       {isNewBest && (
@@ -78,7 +78,7 @@ export function SprintResultsPanel({
       </div>
 
       <p className="text-ink-muted dark:text-cream-muted mt-4 text-sm leading-relaxed">
-        Every sprint starts on a fresh random issue.
+        Every game starts on a fresh random puzzle.
       </p>
     </section>
   );

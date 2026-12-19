@@ -1,32 +1,32 @@
 import { useEffect, useReducer, useRef, useState } from 'react';
 import { PUZZLES } from 'src/data/puzzles';
-import type { SprintAction, SprintState } from 'src/reducers/sprint';
-import { createSprintState, sprintReducer } from 'src/reducers/sprint';
-import { loadSprintBest, saveSprintBest } from 'src/services/storage';
+import type { GameAction, GameState } from 'src/reducers/game';
+import { createGameState, gameReducer } from 'src/reducers/game';
+import { loadGameBest, saveGameBest } from 'src/services/storage';
 import type { Puzzle } from 'src/types/game';
+import { GAME_DURATION_MS, getStage } from 'src/utils/game';
 import { pickNextStagePuzzle, pickRandomPuzzle } from 'src/utils/puzzles';
 import { getDifficultyLabel } from 'src/utils/scoring';
-import { getStage, SPRINT_DURATION_MS } from 'src/utils/sprint';
 
 const TICK_INTERVAL_MS = 100;
 
-interface SprintGameState {
-  game: SprintState;
+interface GameSessionState {
+  game: GameState;
   bestScore: number;
 }
 
-function createSprintGameState(puzzles: readonly Puzzle[]): SprintGameState {
+function createGameSessionState(puzzles: readonly Puzzle[]): GameSessionState {
   return {
-    game: createSprintState(pickRandomPuzzle(puzzles)),
-    bestScore: loadSprintBest(),
+    game: createGameState(pickRandomPuzzle(puzzles)),
+    bestScore: loadGameBest(),
   };
 }
 
-function sprintGameReducer(
-  state: SprintGameState,
-  action: SprintAction,
-): SprintGameState {
-  const game = sprintReducer(state.game, action);
+function gameSessionReducer(
+  state: GameSessionState,
+  action: GameAction,
+): GameSessionState {
+  const game = gameReducer(state.game, action);
 
   if (game === state.game) {
     return state;
@@ -42,16 +42,16 @@ function sprintGameReducer(
   return { ...state, game };
 }
 
-export function useSprintGame() {
+export function useGame() {
   const [gameState, dispatch] = useReducer(
-    sprintGameReducer,
+    gameSessionReducer,
     PUZZLES,
-    createSprintGameState,
+    createGameSessionState,
   );
-  const [remainingMs, setRemainingMs] = useState(SPRINT_DURATION_MS);
+  const [remainingMs, setRemainingMs] = useState(GAME_DURATION_MS);
   const timerRef = useRef({
     deadline: 0,
-    remaining: SPRINT_DURATION_MS,
+    remaining: GAME_DURATION_MS,
   });
 
   const { bestScore, game: state } = gameState;
@@ -59,7 +59,7 @@ export function useSprintGame() {
   const difficultyLabel = getDifficultyLabel(puzzle.answers.length);
 
   useEffect(() => {
-    saveSprintBest(bestScore);
+    saveGameBest(bestScore);
   }, [bestScore]);
 
   useEffect(() => {
@@ -111,8 +111,8 @@ export function useSprintGame() {
         ? puzzle
         : pickRandomPuzzle(PUZZLES, Math.random, puzzle.id);
 
-    timerRef.current.remaining = SPRINT_DURATION_MS;
-    setRemainingMs(SPRINT_DURATION_MS);
+    timerRef.current.remaining = GAME_DURATION_MS;
+    setRemainingMs(GAME_DURATION_MS);
     dispatch({ type: 'start', puzzle: nextPuzzle, bestScore });
   };
 

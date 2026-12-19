@@ -1,19 +1,19 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
-import { SprintStartPanel } from './SprintStartPanel';
+import { StartPanel } from './StartPanel';
 
-describe('SprintStartPanel', () => {
-  it('shows the clock, personal best, and starts the sprint', async () => {
+describe('StartPanel', () => {
+  it('shows the clock, personal best, and starts the game', async () => {
     const user = userEvent.setup();
     const onStart = vi.fn();
 
-    render(<SprintStartPanel bestScore={9} onStart={onStart} />);
+    render(<StartPanel bestScore={9} onStart={onStart} />);
 
     expect(screen.getByText('One minute')).toBeVisible();
     expect(
       screen.getByRole('heading', {
-        name: 'Sixty seconds. One random issue.',
+        name: 'Sixty seconds. One random puzzle.',
       }),
     ).toBeVisible();
     expect(screen.getByText('Clock')).toBeVisible();
