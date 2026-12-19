@@ -20,6 +20,19 @@ Or download for desktop:
 - [macOS](https://github.com/remarkablegames/word-weaver/releases/latest/download/macos.zip)
 - [Linux](https://github.com/remarkablegames/word-weaver/releases/latest/download/linux.zip)
 
+## How to Play
+
+- **Build words:** type letters or tap the letter tiles. Each tile can be used once per word. Words must be at least three letters long.
+- **Scoring:** a three-letter word is worth 1 point, and each extra letter adds 1 point (7 letters = 5 points). A seven-letter pangram earns a +3 bonus, for 8 points total.
+- **Reveal a word:** if you are stuck, reveal the longest word you have not found yet. Revealed words join your ledger but score 0 points. Reveals are unlimited.
+- **Ranks:** your score earns a rank from First Draft up to Editor-in-Chief. Complete every word in an issue to move on to the next one. There are 60 issues across Light, Standard, and Deep difficulty, and they cycle after Issue 60.
+- **Sprint:** start a two-minute timed run on the current issue with the same tiles and answers. Sprint runs do not change your free-play progress. Consecutive valid words build a momentum bonus (+1 for the second word in a row, up to +5); a wrong guess or duplicate resets the chain. The clock auto-pauses when the tab is hidden, and your best score per issue is saved locally.
+- **Keyboard:** type letters, press <kbd>Enter</kbd> to add a word, <kbd>Backspace</kbd> to remove the last letter, and <kbd>Escape</kbd> to clear your input.
+
+## Word Data
+
+The 60 precomputed letter are generated from the [ENABLE1](https://raw.githubusercontent.com/dolph/dictionary/master/enable1.txt) word list. Only isogram words of 3–7 letters are included, and blocked words (slurs, profanity, and explicit terms) are excluded.
+
 ## Prerequisites
 
 [nvm](https://github.com/nvm-sh/nvm#installing-and-updating):
@@ -78,6 +91,24 @@ Checks for type errors.
 ### `npm test`
 
 Runs the tests.
+
+### `npm run test:ci`
+
+Runs the tests with coverage.
+
+### `npm run generate:puzzles`
+
+Regenerate the puzzle deck with:
+
+```sh
+npm run generate:puzzles
+```
+
+Pass `--source` and `--popular` to use local files:
+
+```sh
+npm run generate:puzzles --source <enable1.txt> --popular <popular.txt>
+```
 
 ## License
 
