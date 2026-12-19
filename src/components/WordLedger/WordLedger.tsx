@@ -25,7 +25,7 @@ export function WordLedger({ entries, title }: WordLedgerProps) {
 
       {entries.length === 0 ? (
         <p className="text-ink-muted dark:text-cream-muted mt-4 text-sm leading-relaxed">
-          Words you find or reveal will collect here.
+          Words you find will collect here.
         </p>
       ) : (
         <ul
@@ -37,20 +37,7 @@ export function WordLedger({ entries, title }: WordLedgerProps) {
               className="animate-rise text-sm font-medium tracking-wide uppercase motion-reduce:animate-none"
               key={entry.word}
             >
-              <span
-                className={
-                  entry.source === 'revealed'
-                    ? 'text-ink-muted decoration-accent/70 dark:text-cream-muted dark:decoration-accent-bright/70 line-through decoration-2'
-                    : undefined
-                }
-              >
-                {entry.word}
-              </span>
-              {entry.source === 'revealed' && (
-                <span className="text-ink-muted dark:text-cream-muted ml-1.5 font-sans text-xs tracking-normal normal-case">
-                  hint
-                </span>
-              )}
+              {entry.word}
             </li>
           ))}
         </ul>

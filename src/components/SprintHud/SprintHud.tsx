@@ -3,16 +3,16 @@ import {
   formatClock,
   getNextMomentumBonus,
   isFinalStretch,
+  STAGE_WORD_GOAL,
 } from 'src/utils/sprint';
 
 export interface SprintHudProps {
-  status: 'running' | 'paused';
   remainingMs: number;
   score: number;
   chain: number;
   bestScore: number;
-  onPause: () => void;
-  onResume: () => void;
+  stage: number;
+  stageWords: number;
   onEnd: () => void;
 }
 
@@ -20,13 +20,11 @@ export function SprintHud({
   bestScore,
   chain,
   onEnd,
-  onPause,
-  onResume,
   remainingMs,
   score,
-  status,
+  stage,
+  stageWords,
 }: SprintHudProps) {
-  const paused = status === 'paused';
   const finalStretch = isFinalStretch(remainingMs);
   const nextBonus = getNextMomentumBonus(chain);
 
@@ -80,15 +78,16 @@ export function SprintHud({
         </div>
       </dl>
 
-      <div className="border-rule dark:border-rule-dark mt-4 flex flex-wrap items-center gap-2 border-t pt-4">
-        <button
-          className="border-ink hover:bg-paper dark:border-cream dark:hover:bg-night inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-sm font-medium transition-colors"
-          onClick={paused ? onResume : onPause}
-          type="button"
-        >
-          <Icon name={paused ? 'play' : 'pause'} />
-          {paused ? 'Resume sprint' : 'Pause sprint'}
-        </button>
+      <div className="border-rule dark:border-rule-dark mt-4 flex flex-wrap items-center justify-between gap-2 border-t pt-4">
+        <p className="text-sm font-medium">
+          <span className="text-ink-muted dark:text-cream-muted">
+            Stage {stage}
+          </span>
+          <span aria-hidden="true"> · </span>
+          <span>
+            {stageWords} / {STAGE_WORD_GOAL} words to next issue
+          </span>
+        </p>
         <button
           className="text-ink-muted hover:text-accent dark:text-cream-muted dark:hover:text-accent-bright inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-sm font-medium transition-colors"
           onClick={onEnd}

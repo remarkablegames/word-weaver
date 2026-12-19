@@ -4,10 +4,8 @@ import userEvent from '@testing-library/user-event';
 import { SprintHud } from './SprintHud';
 
 describe('SprintHud', () => {
-  it('shows running stats and handles pause and end', async () => {
+  it('shows running stats, stage progress, and handles ending the sprint', async () => {
     const user = userEvent.setup();
-    const onPause = vi.fn();
-    const onResume = vi.fn();
     const onEnd = vi.fn();
 
     render(
@@ -15,42 +13,37 @@ describe('SprintHud', () => {
         bestScore={9}
         chain={2}
         onEnd={onEnd}
-        onPause={onPause}
-        onResume={onResume}
-        remainingMs={65000}
+        remainingMs={45000}
         score={4}
-        status="running"
+        stage={1}
+        stageWords={2}
       />,
     );
 
     const timer = screen.getByRole('timer', { name: 'Time remaining' });
     expect(timer).toBeVisible();
-    expect(timer).toHaveTextContent('1:05');
+    expect(timer).toHaveTextContent('0:45');
     expect(timer).toHaveClass('text-ink');
     expect(screen.getByText(/next \+2/)).toBeVisible();
     expect(screen.getByText('Best')).toBeVisible();
-
-    await user.click(screen.getByRole('button', { name: 'Pause sprint' }));
-    expect(onPause).toHaveBeenCalledTimes(1);
+    expect(screen.getByText('9')).toBeVisible();
+    expect(screen.getByText('Stage 1')).toBeVisible();
+    expect(screen.getByText('2 / 5 words to next issue')).toBeVisible();
 
     await user.click(screen.getByRole('button', { name: 'End sprint' }));
     expect(onEnd).toHaveBeenCalledTimes(1);
   });
 
-  it('shows paused state in the final stretch and handles resume', async () => {
-    const user = userEvent.setup();
-    const onResume = vi.fn();
-
+  it('highlights the final stretch and caps the next momentum bonus', () => {
     render(
       <SprintHud
         bestScore={0}
         chain={7}
         onEnd={vi.fn()}
-        onPause={vi.fn()}
-        onResume={onResume}
         remainingMs={5000}
         score={22}
-        status="paused"
+        stage={2}
+        stageWords={4}
       />,
     );
 
@@ -58,8 +51,7 @@ describe('SprintHud', () => {
     expect(timer).toHaveTextContent('0:05');
     expect(timer).toHaveClass('text-accent');
     expect(screen.getByText(/next \+5/)).toBeVisible();
-
-    await user.click(screen.getByRole('button', { name: 'Resume sprint' }));
-    expect(onResume).toHaveBeenCalledTimes(1);
+    expect(screen.getByText('Stage 2')).toBeVisible();
+    expect(screen.getByText('4 / 5 words to next issue')).toBeVisible();
   });
 });

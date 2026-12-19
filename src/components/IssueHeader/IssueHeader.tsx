@@ -1,19 +1,11 @@
-import { Icon } from 'src/components/Icon';
-
 export interface IssueHeaderProps {
   puzzleNumber: number;
   difficultyLabel: string;
   wordCount: number;
-  isSprint: boolean;
-  onStartSprint: () => void;
-  onRequestNext: () => void;
 }
 
 export function IssueHeader({
   difficultyLabel,
-  isSprint,
-  onRequestNext,
-  onStartSprint,
   puzzleNumber,
   wordCount,
 }: IssueHeaderProps) {
@@ -25,7 +17,7 @@ export function IssueHeader({
             aria-hidden="true"
             className="bg-accent dark:bg-accent-bright inline-block size-2"
           />
-          {isSprint ? 'Sprint' : 'Free play · No timer'}
+          Sprint · 60 seconds
         </p>
         <div className="mt-2 flex flex-wrap items-baseline gap-x-4 gap-y-1">
           <h2
@@ -40,27 +32,6 @@ export function IssueHeader({
           </p>
         </div>
       </div>
-
-      {!isSprint && (
-        <div className="flex flex-wrap items-center gap-3">
-          <button
-            className="border-ink/25 hover:border-accent hover:text-accent dark:border-cream/25 dark:hover:border-accent-bright dark:hover:text-accent-bright inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition-colors"
-            onClick={onStartSprint}
-            type="button"
-          >
-            <Icon name="clock" />
-            Sprint
-          </button>
-          <button
-            className="decoration-ink/30 hover:text-accent hover:decoration-accent dark:decoration-cream/30 dark:hover:text-accent-bright dark:hover:decoration-accent-bright inline-flex items-center gap-1.5 px-1 py-2 text-sm font-medium underline decoration-1 underline-offset-4 transition-colors"
-            onClick={onRequestNext}
-            type="button"
-          >
-            Next issue
-            <Icon name="arrowRight" />
-          </button>
-        </div>
-      )}
     </header>
   );
 }

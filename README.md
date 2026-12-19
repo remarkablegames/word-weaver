@@ -8,7 +8,7 @@
 [![test](https://github.com/remarkablegames/word-weaver/actions/workflows/test.yml/badge.svg)](https://github.com/remarkablegames/word-weaver/actions/workflows/test.yml)
 [![codecov](https://codecov.io/gh/remarkablegames/word-weaver/graph/badge.svg?token=DEr2eVeqdz)](https://codecov.io/gh/remarkablegames/word-weaver)
 
-🧵 **Word Weaver** is a word puzzle where you make as many valid words as they can from a set of letters.
+🧵 **Word Weaver** is a 60-second word sprint where you find as many words as you can from a set of letters.
 
 Play in your browser:
 
@@ -22,11 +22,12 @@ Or download for desktop:
 
 ## How to Play
 
+- **Sprint:** every sprint starts a fresh 60-second clock on a random set of letters.
+- **Stage goal:** find 5 words in an issue to clear it and advance to a harder puzzle.
 - **Build words:** type letters or tap the letter tiles. Each tile can be used once per word. Words must be at least three letters long.
 - **Scoring:** a three-letter word is worth 1 point, and each extra letter adds 1 point (7 letters = 5 points). A seven-letter pangram earns a +3 bonus, for 8 points total.
-- **Reveal a word:** if you are stuck, reveal the longest word you have not found yet. Revealed words join your ledger but score 0 points. Reveals are unlimited.
-- **Ranks:** your score earns a rank from First Draft up to Editor-in-Chief. Complete every word in an issue to move on to the next one. There are 60 issues across Light, Standard, and Deep difficulty, and they cycle after Issue 60.
-- **Sprint:** start a two-minute timed run on the current issue with the same tiles and answers. Sprint runs do not change your free-play progress. Consecutive valid words build a momentum bonus (+1 for the second word in a row, up to +5); a wrong guess or duplicate resets the chain. The clock auto-pauses when the tab is hidden, and your best score per issue is saved locally.
+- **Momentum:** consecutive valid words earn a growing bonus. +1 for the second word in a row, up to +5. A wrong guess, duplicate, or word shorter than three letters resets the chain.
+- **Personal best:** your highest sprint score is saved locally. After a sprint ends, start another to get a new random issue and a fresh clock.
 - **Keyboard:** type letters, press <kbd>Enter</kbd> to add a word, <kbd>Backspace</kbd> to remove the last letter, and <kbd>Escape</kbd> to clear your input.
 
 ## Word Data

@@ -1,15 +1,7 @@
 import type { ReactNode } from 'react';
 
 export type IconName =
-  | 'arrowRight'
-  | 'backspace'
-  | 'bulb'
-  | 'clock'
-  | 'close'
-  | 'pause'
-  | 'play'
-  | 'shuffle'
-  | 'stop';
+  'arrowRight' | 'backspace' | 'clock' | 'close' | 'play' | 'shuffle' | 'stop';
 
 export interface IconProps {
   name: IconName;
@@ -24,9 +16,6 @@ const ICONS: Record<IconName, ReactNode> = {
       <path d="m17 9-6 6M11 9l6 6" />
     </>
   ),
-  bulb: (
-    <path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.6 1 1.4 1 2.5h6c0-1.1.3-1.9 1-2.5A6 6 0 0 0 12 3Z" />
-  ),
   clock: (
     <>
       <circle cx="12" cy="12" r="9" />
@@ -34,7 +23,6 @@ const ICONS: Record<IconName, ReactNode> = {
     </>
   ),
   close: <path d="m6 6 12 12M18 6 6 18" />,
-  pause: <path d="M8 5v14M16 5v14" />,
   play: <path d="m8 5 11 7-11 7V5Z" />,
   shuffle: (
     <>

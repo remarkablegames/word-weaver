@@ -1,1 +1,0 @@
-export { SprintPausedPanel } from './SprintPausedPanel';

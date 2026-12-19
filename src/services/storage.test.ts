@@ -1,43 +1,19 @@
-import { PUZZLES } from 'src/data/puzzles';
-
-import {
-  loadProgress,
-  loadSprintBests,
-  saveProgress,
-  saveSprintBests,
-} from './storage';
+import { loadSprintBest, saveSprintBest } from './storage';
 
 const STORAGE_KEY = 'org.remarkablegames.word-weaver';
-const FIRST_PUZZLE = PUZZLES[0];
-const VALID_WORD = FIRST_PUZZLE.answers[0];
+
+function writeStored(value: unknown) {
+  window.localStorage.setItem(STORAGE_KEY, JSON.stringify(value));
+}
 
 function readStored(): Record<string, unknown> {
-  try {
-    const value: unknown = JSON.parse(
-      window.localStorage.getItem(STORAGE_KEY) ?? '{}',
-    );
-    return typeof value === 'object' && value !== null
-      ? (value as Record<string, unknown>)
-      : {};
-  } catch {
-    return {};
-  }
-}
-
-function writeProgress(value: unknown) {
-  const existing = readStored();
-  window.localStorage.setItem(
-    STORAGE_KEY,
-    JSON.stringify({ ...existing, version: 1, progress: value }),
+  const parsed: unknown = JSON.parse(
+    window.localStorage.getItem(STORAGE_KEY) ?? '{}',
   );
-}
 
-function writeBests(value: unknown) {
-  const existing = readStored();
-  window.localStorage.setItem(
-    STORAGE_KEY,
-    JSON.stringify({ ...existing, version: 1, sprintBests: value }),
-  );
+  return typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed)
+    ? (parsed as Record<string, unknown>)
+    : {};
 }
 
 describe('storage', () => {
@@ -49,211 +25,76 @@ describe('storage', () => {
     vi.restoreAllMocks();
   });
 
-  describe('loadProgress', () => {
-    it('returns null when nothing is stored', () => {
-      expect(loadProgress()).toBeNull();
+  it('returns zero when nothing is stored', () => {
+    expect(loadSprintBest()).toBe(0);
+  });
+
+  it('returns zero when storage access throws', () => {
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new Error('blocked');
     });
 
-    it('returns null when storage access throws', () => {
-      vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
-        throw new Error('blocked');
-      });
+    expect(loadSprintBest()).toBe(0);
+  });
 
-      expect(loadProgress()).toBeNull();
-    });
+  it('returns zero for malformed or unsupported payloads', () => {
+    window.localStorage.setItem(STORAGE_KEY, '{');
+    expect(loadSprintBest()).toBe(0);
 
-    it('returns null for malformed or non-object payloads', () => {
-      window.localStorage.setItem(STORAGE_KEY, '{');
-      expect(loadProgress()).toBeNull();
+    writeStored(null);
+    expect(loadSprintBest()).toBe(0);
 
-      writeProgress('text');
-      expect(loadProgress()).toBeNull();
+    writeStored([]);
+    expect(loadSprintBest()).toBe(0);
 
-      writeProgress(null);
-      expect(loadProgress()).toBeNull();
+    writeStored({ version: 2, sprintBest: 10 });
+    expect(loadSprintBest()).toBe(0);
 
-      writeProgress([]);
-      expect(loadProgress()).toBeNull();
-    });
+    writeStored({ version: 1 });
+    expect(loadSprintBest()).toBe(0);
+  });
 
-    it('returns null for an unsupported version', () => {
-      writeProgress({ version: 2 });
-      expect(loadProgress()).toBeNull();
-    });
+  it('rejects non-positive and non-integer best scores', () => {
+    writeStored({ version: 1, sprintBest: '5' });
+    expect(loadSprintBest()).toBe(0);
 
-    it('returns null when the stored payload has an unsupported version', () => {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: 2 }));
-      expect(loadProgress()).toBeNull();
-    });
+    writeStored({ version: 1, sprintBest: 1.5 });
+    expect(loadSprintBest()).toBe(0);
 
-    it('returns null for invalid puzzle indexes', () => {
-      const base = {
-        version: 1,
-        discoveries: {},
-        revealsUsed: 0,
-      };
+    writeStored({ version: 1, sprintBest: 0 });
+    expect(loadSprintBest()).toBe(0);
 
-      writeProgress({ ...base, puzzleIndex: '0' });
-      expect(loadProgress()).toBeNull();
+    writeStored({ version: 1, sprintBest: -3 });
+    expect(loadSprintBest()).toBe(0);
+  });
 
-      writeProgress({ ...base, puzzleIndex: 1.5 });
-      expect(loadProgress()).toBeNull();
+  it('loads a valid personal best', () => {
+    writeStored({ version: 1, sprintBest: 14 });
 
-      writeProgress({ ...base, puzzleIndex: -1 });
-      expect(loadProgress()).toBeNull();
+    expect(loadSprintBest()).toBe(14);
+  });
 
-      writeProgress({ ...base, puzzleIndex: PUZZLES.length });
-      expect(loadProgress()).toBeNull();
-    });
+  it('saves a personal best and preserves unrelated stored data', () => {
+    saveSprintBest(9);
+    expect(loadSprintBest()).toBe(9);
+    expect(readStored()).toEqual({ version: 1, sprintBest: 9 });
 
-    it('returns null for invalid discoveries or reveal counts', () => {
-      const base = {
-        version: 1,
-        puzzleIndex: 0,
-        discoveries: {},
-      };
-
-      writeProgress({ ...base, revealsUsed: 0, discoveries: [] });
-      expect(loadProgress()).toBeNull();
-
-      writeProgress({ ...base, revealsUsed: '0' });
-      expect(loadProgress()).toBeNull();
-
-      writeProgress({ ...base, revealsUsed: 1.5 });
-      expect(loadProgress()).toBeNull();
-
-      writeProgress({ ...base, revealsUsed: -1 });
-      expect(loadProgress()).toBeNull();
-    });
-
-    it('returns null when any discovery is unknown or has an invalid source', () => {
-      const base = {
-        version: 1,
-        puzzleIndex: 0,
-        revealsUsed: 0,
-      };
-
-      writeProgress({
-        ...base,
-        discoveries: { notaword: 'found' },
-      });
-      expect(loadProgress()).toBeNull();
-
-      writeProgress({
-        ...base,
-        discoveries: { [VALID_WORD]: 'guessed' },
-      });
-      expect(loadProgress()).toBeNull();
-    });
-
-    it('round-trips valid progress', () => {
-      saveProgress({
-        puzzleIndex: 0,
-        discoveries: { [VALID_WORD]: 'found' },
-        revealsUsed: 2,
-      });
-
-      expect(loadProgress()).toEqual({
-        puzzleIndex: 0,
-        discoveries: { [VALID_WORD]: 'found' },
-        revealsUsed: 2,
-      });
-    });
-
-    it('accepts both found and revealed sources', () => {
-      const [first, second] = FIRST_PUZZLE.answers;
-
-      writeProgress({
-        version: 1,
-        puzzleIndex: 0,
-        discoveries: { [first]: 'found', [second]: 'revealed' },
-        revealsUsed: 1,
-      });
-
-      expect(loadProgress()).toEqual({
-        puzzleIndex: 0,
-        discoveries: { [first]: 'found', [second]: 'revealed' },
-        revealsUsed: 1,
-      });
-    });
-
-    it('ignores storage write failures', () => {
-      vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
-        throw new Error('full');
-      });
-
-      expect(() => {
-        saveProgress({ puzzleIndex: 0, discoveries: {}, revealsUsed: 0 });
-      }).not.toThrow();
+    writeStored({ version: 1, sprintBest: 9, legacy: 'keep' });
+    saveSprintBest(12);
+    expect(readStored()).toEqual({
+      version: 1,
+      sprintBest: 12,
+      legacy: 'keep',
     });
   });
 
-  describe('sprint bests', () => {
-    it('returns an empty map when nothing is stored', () => {
-      expect(loadSprintBests()).toEqual({});
+  it('ignores storage write failures', () => {
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('full');
     });
 
-    it('returns an empty map when storage access throws', () => {
-      vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
-        throw new Error('blocked');
-      });
-
-      expect(loadSprintBests()).toEqual({});
-    });
-
-    it('returns an empty map for malformed or invalid payloads', () => {
-      window.localStorage.setItem(STORAGE_KEY, '{');
-      expect(loadSprintBests()).toEqual({});
-
-      writeBests([]);
-      expect(loadSprintBests()).toEqual({});
-
-      writeBests({ version: 2, bests: {} });
-      expect(loadSprintBests()).toEqual({});
-
-      writeBests({ version: 1, bests: [] });
-      expect(loadSprintBests()).toEqual({});
-    });
-
-    it('returns an empty map when the stored payload has an unsupported version', () => {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: 2 }));
-      expect(loadSprintBests()).toEqual({});
-    });
-
-    it('rejects invalid entries and returns an empty map', () => {
-      const id = String(FIRST_PUZZLE.id);
-
-      writeBests({ version: 1, bests: { 999: 5 } });
-      expect(loadSprintBests()).toEqual({});
-
-      writeBests({ version: 1, bests: { [id]: '5' } });
-      expect(loadSprintBests()).toEqual({});
-
-      writeBests({ version: 1, bests: { [id]: 1.5 } });
-      expect(loadSprintBests()).toEqual({});
-
-      writeBests({ version: 1, bests: { [id]: 0 } });
-      expect(loadSprintBests()).toEqual({});
-    });
-
-    it('round-trips valid bests', () => {
-      const bests = {
-        [String(PUZZLES[0].id)]: 12,
-        [String(PUZZLES[1].id)]: 4,
-      };
-
-      saveSprintBests(bests);
-      expect(loadSprintBests()).toEqual(bests);
-    });
-
-    it('ignores storage write failures', () => {
-      vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
-        throw new Error('full');
-      });
-
-      expect(() => {
-        saveSprintBests({ 1: 5 });
-      }).not.toThrow();
-    });
+    expect(() => {
+      saveSprintBest(5);
+    }).not.toThrow();
   });
 });

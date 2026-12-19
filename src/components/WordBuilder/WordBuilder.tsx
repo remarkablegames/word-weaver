@@ -1,7 +1,7 @@
 import { Icon } from 'src/components/Icon';
 import type { Message, MessageTone } from 'src/types/game';
 
-interface WordBuilderBaseProps {
+export interface WordBuilderProps {
   letterOrder: string;
   input: string;
   message: Message | null;
@@ -13,18 +13,6 @@ interface WordBuilderBaseProps {
   onSubmit: () => void;
 }
 
-export interface FreeWordBuilderProps extends WordBuilderBaseProps {
-  mode: 'free';
-  onReveal: () => void;
-}
-
-export interface SprintWordBuilderProps extends WordBuilderBaseProps {
-  mode: 'sprint';
-  onReveal?: undefined;
-}
-
-export type WordBuilderProps = FreeWordBuilderProps | SprintWordBuilderProps;
-
 const STATUS_TONES: Record<MessageTone, string> = {
   error: 'text-accent dark:text-accent-bright',
   info: 'text-ink-muted dark:text-cream-muted',
@@ -34,18 +22,17 @@ const STATUS_TONES: Record<MessageTone, string> = {
 const SECONDARY_BUTTON =
   'inline-flex items-center justify-center gap-1.5 rounded-sm border border-ink/20 px-3 py-2.5 text-sm font-medium transition-colors hover:border-ink hover:bg-paper-raised disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-ink/20 disabled:hover:bg-transparent dark:border-cream/20 dark:hover:border-cream dark:hover:bg-night-raised dark:disabled:hover:border-cream/20 dark:disabled:hover:bg-transparent';
 
-export function WordBuilder(props: WordBuilderProps) {
-  const {
-    input,
-    inputError,
-    letterOrder,
-    message,
-    onBackspace,
-    onClear,
-    onLetter,
-    onShuffle,
-    onSubmit,
-  } = props;
+export function WordBuilder({
+  input,
+  inputError,
+  letterOrder,
+  message,
+  onBackspace,
+  onClear,
+  onLetter,
+  onShuffle,
+  onSubmit,
+}: WordBuilderProps) {
   const hasInput = input.length > 0;
   const upperInput = input.toUpperCase();
   const statusTone = message === null ? '' : STATUS_TONES[message.tone];
@@ -172,22 +159,6 @@ export function WordBuilder(props: WordBuilderProps) {
             </button>
           </div>
         </div>
-
-        {props.mode === 'free' && (
-          <div className="border-rule dark:border-rule-dark flex flex-col gap-3 border-t pt-4 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-ink-muted dark:text-cream-muted text-sm leading-relaxed">
-              Stuck? Reveal a word for your ledger. It earns no points.
-            </p>
-            <button
-              className="border-accent/50 text-accent hover:bg-accent hover:text-on-accent dark:border-accent-bright/50 dark:text-accent-bright dark:hover:bg-accent-bright dark:hover:text-night inline-flex shrink-0 items-center justify-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition-colors"
-              onClick={props.onReveal}
-              type="button"
-            >
-              <Icon name="bulb" />
-              Reveal a word
-            </button>
-          </div>
-        )}
       </div>
     </section>
   );

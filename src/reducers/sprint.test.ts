@@ -9,6 +9,12 @@ const PUZZLE: Puzzle = {
   answers: ['age', 'airs', 'earing', 'earn', 'gainers'],
 };
 
+const NEXT_PUZZLE: Puzzle = {
+  id: 4,
+  letters: 'eilnrst',
+  answers: ['inlet', 'islet', 'listen', 'lister', 'tinsel'],
+};
+
 function startSprint(bestScore = 0) {
   return sprintReducer(createSprintState(PUZZLE), {
     type: 'start',
@@ -37,6 +43,7 @@ describe('sprintReducer', () => {
       score: 0,
       chain: 0,
       longestChain: 0,
+      wordsFound: 0,
       bestBefore: 0,
       isNewBest: false,
       message: null,
@@ -45,7 +52,7 @@ describe('sprintReducer', () => {
     });
   });
 
-  it('starts a fresh run', () => {
+  it('starts a fresh 60-second run', () => {
     const state = startSprint(4);
 
     expect(state).toMatchObject({
@@ -61,7 +68,7 @@ describe('sprintReducer', () => {
       message: {
         id: 1,
         tone: 'info',
-        text: 'Sprint started. Two minutes on the clock — go!',
+        text: 'Sprint started. 60 seconds on the clock — go!',
       },
       messageId: 1,
       inputError: false,
@@ -72,6 +79,7 @@ describe('sprintReducer', () => {
     const errored = sprintReducer(typed, {
       type: 'submit',
       puzzle: PUZZLE,
+      nextPuzzle: NEXT_PUZZLE,
     });
     const restarted = sprintReducer(errored, {
       type: 'start',
@@ -84,82 +92,12 @@ describe('sprintReducer', () => {
     expect(restarted.inputError).toBe(false);
   });
 
-  it('discards a run back to idle', () => {
-    const running = typeWord(startSprint(5), 'age');
-    const scored = sprintReducer(running, {
-      type: 'submit',
-      puzzle: PUZZLE,
-    });
-    const discarded = sprintReducer(scored, { type: 'discard' });
-
-    expect(discarded).toMatchObject({
-      status: 'idle',
-      discoveries: {},
-      input: '',
-      score: 0,
-      chain: 0,
-      longestChain: 0,
-      bestBefore: 0,
-      isNewBest: false,
-      message: null,
-      inputError: false,
-    });
-    expect(discarded.messageId).toBe(scored.messageId);
-  });
-
-  it('pauses and resumes a running sprint', () => {
-    const idle = createSprintState(PUZZLE);
-    expect(sprintReducer(idle, { type: 'pause' })).toBe(idle);
-    expect(sprintReducer(idle, { type: 'resume' })).toBe(idle);
-
-    const running = typeWord(startSprint(), 'ag');
-    const errored = sprintReducer(running, {
-      type: 'submit',
-      puzzle: PUZZLE,
-    });
-    const paused = sprintReducer(errored, { type: 'pause' });
-
-    expect(paused.status).toBe('paused');
-    expect(paused.message).toBeNull();
-    expect(paused.inputError).toBe(false);
-
-    const resumed = sprintReducer(
-      { ...paused, message: { id: 99, tone: 'error', text: 'x' } },
-      { type: 'resume' },
-    );
-    expect(resumed.status).toBe('running');
-    expect(resumed.message).toBeNull();
-    expect(resumed.inputError).toBe(false);
-    expect(sprintReducer(resumed, { type: 'resume' })).toBe(resumed);
-  });
-
-  it('finishes a sprint and tracks new bests', () => {
+  it('ignores finish outside a running sprint', () => {
     const idle = createSprintState(PUZZLE);
     expect(sprintReducer(idle, { type: 'finish' })).toBe(idle);
 
-    const running = typeWord(startSprint(0), 'age');
-    const scored = sprintReducer(running, {
-      type: 'submit',
-      puzzle: PUZZLE,
-    });
-    const finished = sprintReducer(scored, { type: 'finish' });
-
-    expect(finished.status).toBe('finished');
-    expect(finished.isNewBest).toBe(true);
-    expect(finished.message).toBeNull();
-    expect(finished.inputError).toBe(false);
+    const finished = sprintReducer(startSprint(), { type: 'finish' });
     expect(sprintReducer(finished, { type: 'finish' })).toBe(finished);
-
-    const tied = sprintReducer(
-      { ...scored, score: 0, bestBefore: 0 },
-      { type: 'finish' },
-    );
-    expect(tied.isNewBest).toBe(false);
-
-    const paused = sprintReducer(typeWord(startSprint(), 'ag'), {
-      type: 'pause',
-    });
-    expect(sprintReducer(paused, { type: 'finish' }).status).toBe('finished');
   });
 
   it('ignores gameplay actions outside a running sprint', () => {
@@ -171,7 +109,13 @@ describe('sprintReducer', () => {
     expect(sprintReducer(idle, { type: 'backspace' })).toBe(idle);
     expect(sprintReducer(idle, { type: 'clear' })).toBe(idle);
     expect(sprintReducer(idle, { type: 'shuffle' })).toBe(idle);
-    expect(sprintReducer(idle, { type: 'submit', puzzle: PUZZLE })).toBe(idle);
+    expect(
+      sprintReducer(idle, {
+        type: 'submit',
+        puzzle: PUZZLE,
+        nextPuzzle: NEXT_PUZZLE,
+      }),
+    ).toBe(idle);
   });
 
   it('handles letters, backspace, clear, and shuffle while running', () => {
@@ -205,10 +149,11 @@ describe('sprintReducer', () => {
       text: 'A is already in your word.',
     });
 
-    const shortState = sprintReducer(
-      { ...state, input: 'ag' },
-      { type: 'submit', puzzle: PUZZLE },
-    );
+    const shortState = sprintReducer(typeWord(state, 'ag'), {
+      type: 'submit',
+      puzzle: PUZZLE,
+      nextPuzzle: NEXT_PUZZLE,
+    });
     expect(shortState.inputError).toBe(true);
     const recovered = sprintReducer(shortState, {
       type: 'letter',
@@ -222,23 +167,31 @@ describe('sprintReducer', () => {
     expect(backspaced.input).toBe('ag');
     expect(backspaced.message).toBeNull();
 
-    const empty = sprintReducer(backspaced, { type: 'backspace' });
-    expect(empty.input).toBe('a');
-    const clearedState = sprintReducer(empty, { type: 'clear' });
-    expect(clearedState.input).toBe('');
-    expect(sprintReducer(empty, { type: 'backspace' })).not.toBeNull();
+    const cleared = sprintReducer(backspaced, { type: 'clear' });
+    expect(cleared.input).toBe('');
+    expect(cleared.message).toBeNull();
+    expect(cleared.inputError).toBe(false);
   });
 
-  it('returns the same state on empty backspace and clear', () => {
+  it('returns the same state on empty backspace, clear, and submit', () => {
     const state = startSprint();
+
     expect(sprintReducer(state, { type: 'backspace' })).toBe(state);
     expect(sprintReducer(state, { type: 'clear' })).toBe(state);
+    expect(
+      sprintReducer(state, {
+        type: 'submit',
+        puzzle: PUZZLE,
+        nextPuzzle: NEXT_PUZZLE,
+      }),
+    ).toBe(state);
   });
 
-  it('clears feedback on clear', () => {
+  it('clears feedback on clear after an error', () => {
     const shortState = sprintReducer(typeWord(startSprint(), 'ag'), {
       type: 'submit',
       puzzle: PUZZLE,
+      nextPuzzle: NEXT_PUZZLE,
     });
     const cleared = sprintReducer(shortState, { type: 'clear' });
 
@@ -262,26 +215,20 @@ describe('sprintReducer', () => {
     );
   });
 
-  it('ignores empty submissions', () => {
-    const state = startSprint();
-    expect(sprintReducer(state, { type: 'submit', puzzle: PUZZLE })).toBe(
-      state,
-    );
-  });
-
   it('scores words with momentum and pangram bonuses', () => {
     const started = startSprint();
 
     const first = sprintReducer(typeWord(started, 'age'), {
       type: 'submit',
       puzzle: PUZZLE,
+      nextPuzzle: NEXT_PUZZLE,
     });
     expect(first).toMatchObject({
       input: '',
       score: 1,
       chain: 1,
       longestChain: 1,
-      discoveries: { age: 'found' },
+      discoveries: { age: true },
       inputError: false,
       message: { tone: 'success', text: 'Woven! AGE: +1 point.' },
     });
@@ -289,13 +236,14 @@ describe('sprintReducer', () => {
     const second = sprintReducer(typeWord(first, 'airs'), {
       type: 'submit',
       puzzle: PUZZLE,
+      nextPuzzle: NEXT_PUZZLE,
     });
     expect(second).toMatchObject({
       input: '',
       score: 4,
       chain: 2,
       longestChain: 2,
-      discoveries: { age: 'found', airs: 'found' },
+      discoveries: { age: true, airs: true },
       message: {
         tone: 'success',
         text: 'Woven! AIRS: +2 points, +1 momentum.',
@@ -305,6 +253,7 @@ describe('sprintReducer', () => {
     const third = sprintReducer(typeWord(second, 'gainers'), {
       type: 'submit',
       puzzle: PUZZLE,
+      nextPuzzle: NEXT_PUZZLE,
     });
     expect(third).toMatchObject({
       input: '',
@@ -318,19 +267,62 @@ describe('sprintReducer', () => {
     });
   });
 
+  it('advances to the next issue after five words while keeping score and chain', () => {
+    let state = startSprint();
+
+    for (const word of PUZZLE.answers.slice(0, 4)) {
+      state = sprintReducer(typeWord(state, word), {
+        type: 'submit',
+        puzzle: PUZZLE,
+        nextPuzzle: NEXT_PUZZLE,
+      });
+    }
+    expect(state).toMatchObject({
+      puzzleId: PUZZLE.id,
+      wordsFound: 4,
+      chain: 4,
+      score: 15,
+    });
+
+    const advanced = sprintReducer(typeWord(state, 'gainers'), {
+      type: 'submit',
+      puzzle: PUZZLE,
+      nextPuzzle: NEXT_PUZZLE,
+    });
+
+    expect(advanced).toMatchObject({
+      puzzleId: NEXT_PUZZLE.id,
+      discoveries: {},
+      input: '',
+      score: 27,
+      chain: 5,
+      longestChain: 5,
+      wordsFound: 5,
+      inputError: false,
+      message: {
+        tone: 'success',
+        text: 'Woven! GAINERS: +8 points, +4 momentum — pangram. Issue cleared — next up: Issue No. 04.',
+      },
+    });
+    expect(advanced.letterOrder).toBe(getInitialLetterOrder(NEXT_PUZZLE));
+  });
+
   it('resets the chain on short, invalid, and duplicate submissions', () => {
     const started = startSprint();
     const scored = sprintReducer(typeWord(started, 'age'), {
       type: 'submit',
       puzzle: PUZZLE,
+      nextPuzzle: NEXT_PUZZLE,
     });
     const chained = sprintReducer(typeWord(scored, 'airs'), {
       type: 'submit',
       puzzle: PUZZLE,
+      nextPuzzle: NEXT_PUZZLE,
     });
     const shortSubmission = sprintReducer(typeWord(chained, 'a'), {
       type: 'submit',
       puzzle: PUZZLE,
+      nextPuzzle: NEXT_PUZZLE,
     });
 
     expect(shortSubmission).toMatchObject({
@@ -344,11 +336,10 @@ describe('sprintReducer', () => {
       },
     });
 
-    const invalidTyped = typeWord(shortSubmission, 'gs');
-    expect(invalidTyped.input).toBe('ags');
-    const invalid = sprintReducer(invalidTyped, {
+    const invalid = sprintReducer(typeWord(shortSubmission, 'gs'), {
       type: 'submit',
       puzzle: PUZZLE,
+      nextPuzzle: NEXT_PUZZLE,
     });
     expect(invalid).toMatchObject({
       input: 'ags',
@@ -360,14 +351,14 @@ describe('sprintReducer', () => {
       },
     });
 
-    const duplicateTyped = typeWord(
-      sprintReducer(invalid, { type: 'clear' }),
-      'age',
+    const duplicate = sprintReducer(
+      typeWord(sprintReducer(invalid, { type: 'clear' }), 'age'),
+      {
+        type: 'submit',
+        puzzle: PUZZLE,
+        nextPuzzle: NEXT_PUZZLE,
+      },
     );
-    const duplicate = sprintReducer(duplicateTyped, {
-      type: 'submit',
-      puzzle: PUZZLE,
-    });
     expect(duplicate).toMatchObject({
       input: '',
       inputError: false,
@@ -391,11 +382,35 @@ describe('sprintReducer', () => {
     const result = sprintReducer(state, {
       type: 'submit',
       puzzle: PUZZLE,
+      nextPuzzle: NEXT_PUZZLE,
     });
 
     expect(result.score).toBe(16);
     expect(result.chain).toBe(6);
     expect(result.longestChain).toBe(6);
     expect(result.message?.text).toBe('Woven! AGE: +1 point, +5 momentum.');
+  });
+
+  it('finishes with or without a new personal best', () => {
+    const scored = sprintReducer(typeWord(startSprint(0), 'age'), {
+      type: 'submit',
+      puzzle: PUZZLE,
+      nextPuzzle: NEXT_PUZZLE,
+    });
+    const newBest = sprintReducer(scored, { type: 'finish' });
+
+    expect(newBest).toMatchObject({
+      status: 'finished',
+      isNewBest: true,
+      message: null,
+      inputError: false,
+    });
+
+    const noBest = sprintReducer(
+      { ...scored, bestBefore: 5 },
+      { type: 'finish' },
+    );
+    expect(noBest.status).toBe('finished');
+    expect(noBest.isNewBest).toBe(false);
   });
 });

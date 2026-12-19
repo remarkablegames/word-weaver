@@ -1,4 +1,4 @@
-import type { Message, Puzzle, SprintStatus, WordSource } from 'src/types/game';
+import type { Message, Puzzle, SprintStatus } from 'src/types/game';
 import {
   addLetterToInput,
   classifyGuess,
@@ -6,17 +6,18 @@ import {
   shuffleLetters,
 } from 'src/utils/gameplay';
 import { createMessage } from 'src/utils/messages';
-import { getNextMomentumBonus } from 'src/utils/sprint';
+import { getNextMomentumBonus, isStageComplete } from 'src/utils/sprint';
 
 export interface SprintState {
   puzzleId: number;
   status: SprintStatus;
-  discoveries: Record<string, WordSource>;
+  discoveries: Record<string, true>;
   input: string;
   letterOrder: string;
   score: number;
   chain: number;
   longestChain: number;
+  wordsFound: number;
   bestBefore: number;
   isNewBest: boolean;
   message: Message | null;
@@ -30,11 +31,8 @@ export type SprintAction =
   | { type: 'backspace' }
   | { type: 'clear' }
   | { type: 'shuffle'; random?: () => number }
-  | { type: 'submit'; puzzle: Puzzle }
-  | { type: 'pause' }
-  | { type: 'resume' }
-  | { type: 'finish' }
-  | { type: 'discard' };
+  | { type: 'submit'; puzzle: Puzzle; nextPuzzle: Puzzle }
+  | { type: 'finish' };
 
 export function createSprintState(puzzle: Puzzle): SprintState {
   return {
@@ -46,6 +44,7 @@ export function createSprintState(puzzle: Puzzle): SprintState {
     score: 0,
     chain: 0,
     longestChain: 0,
+    wordsFound: 0,
     bestBefore: 0,
     isNewBest: false,
     message: null,
@@ -79,55 +78,13 @@ export function sprintReducer(
         ...createMessage(
           state.messageId,
           'info',
-          'Sprint started. Two minutes on the clock — go!',
+          'Sprint started. 60 seconds on the clock — go!',
         ),
       };
     }
 
-    case 'discard': {
-      return {
-        ...state,
-        status: 'idle',
-        discoveries: {},
-        input: '',
-        score: 0,
-        chain: 0,
-        longestChain: 0,
-        bestBefore: 0,
-        isNewBest: false,
-        message: null,
-        inputError: false,
-      };
-    }
-
-    case 'pause': {
-      if (state.status !== 'running') {
-        return state;
-      }
-
-      return {
-        ...state,
-        status: 'paused',
-        message: null,
-        inputError: false,
-      };
-    }
-
-    case 'resume': {
-      if (state.status !== 'paused') {
-        return state;
-      }
-
-      return {
-        ...state,
-        status: 'running',
-        message: null,
-        inputError: false,
-      };
-    }
-
     case 'finish': {
-      if (state.status !== 'running' && state.status !== 'paused') {
+      if (state.status !== 'running') {
         return state;
       }
 
@@ -250,19 +207,45 @@ export function sprintReducer(
       const momentumMessage =
         momentumBonus > 0 ? `, +${String(momentumBonus)} momentum` : '';
       const pangramMessage = isPangram ? ' — pangram' : '';
-      const text = `Woven! ${upperWord}: +${pointsMessage}${momentumMessage}${pangramMessage}.`;
+      const wordMessage = `Woven! ${upperWord}: +${pointsMessage}${momentumMessage}${pangramMessage}.`;
       const nextChain = state.chain + 1;
+      const nextScore = state.score + points + momentumBonus;
+      const nextLongestChain = Math.max(state.longestChain, nextChain);
+      const nextWordsFound = state.wordsFound + 1;
+      const discoveries: Record<string, true> = {
+        ...state.discoveries,
+        [word]: true,
+      };
+      const nextPuzzle = action.nextPuzzle;
+
+      if (isStageComplete(Object.keys(discoveries).length)) {
+        const nextIssueNumber = String(nextPuzzle.id).padStart(2, '0');
+
+        return {
+          ...withMessage(
+            state,
+            'success',
+            `${wordMessage} Issue cleared — next up: Issue No. ${nextIssueNumber}.`,
+          ),
+          puzzleId: nextPuzzle.id,
+          discoveries: {},
+          input: '',
+          letterOrder: getInitialLetterOrder(nextPuzzle),
+          score: nextScore,
+          chain: nextChain,
+          longestChain: nextLongestChain,
+          wordsFound: nextWordsFound,
+        };
+      }
 
       return {
-        ...withMessage(state, 'success', text),
+        ...withMessage(state, 'success', wordMessage),
         input: '',
-        score: state.score + points + momentumBonus,
+        score: nextScore,
         chain: nextChain,
-        longestChain: Math.max(state.longestChain, nextChain),
-        discoveries: {
-          ...state.discoveries,
-          [word]: 'found',
-        },
+        longestChain: nextLongestChain,
+        wordsFound: nextWordsFound,
+        discoveries,
       };
     }
   }

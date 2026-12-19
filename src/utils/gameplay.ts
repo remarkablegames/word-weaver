@@ -1,4 +1,4 @@
-import type { LedgerEntry, Puzzle, WordSource } from 'src/types/game';
+import type { LedgerEntry, Puzzle } from 'src/types/game';
 
 import { isPangram, MIN_WORD_LENGTH, scoreWord } from './scoring';
 
@@ -52,58 +52,19 @@ export function classifyGuess(
   };
 }
 
-export function getHintWord(
-  puzzle: Puzzle,
-  discoveries: Partial<Record<string, WordSource>>,
-) {
-  let hint: string | null = null;
-
-  for (const word of puzzle.answers) {
-    if (discoveries[word] === undefined) {
-      if (hint === null || word.length > hint.length) {
-        hint = word;
-      }
-    }
-  }
-
-  return hint;
-}
-
 export function getLedgerEntries(
   puzzle: Puzzle,
-  discoveries: Partial<Record<string, WordSource>>,
+  discoveries: Readonly<Record<string, unknown>>,
 ): LedgerEntry[] {
   const entries: LedgerEntry[] = [];
 
   for (const word of puzzle.answers) {
-    const source = discoveries[word];
-
-    if (source !== undefined) {
-      entries.push({ word, source });
+    if (Object.hasOwn(discoveries, word)) {
+      entries.push({ word });
     }
   }
 
   return entries;
-}
-
-export function getRevealedCount(
-  discoveries: Partial<Record<string, WordSource>>,
-) {
-  return Object.values(discoveries).filter((source) => source === 'revealed')
-    .length;
-}
-
-export function getDiscoveredCount(
-  discoveries: Partial<Record<string, WordSource>>,
-) {
-  return Object.keys(discoveries).length;
-}
-
-export function isPuzzleComplete(
-  puzzle: Puzzle,
-  discoveries: Partial<Record<string, WordSource>>,
-) {
-  return puzzle.answers.every((word) => discoveries[word] !== undefined);
 }
 
 export function shuffleLetters(letters: string, random = Math.random) {

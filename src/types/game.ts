@@ -1,8 +1,6 @@
 export type Difficulty = 'light' | 'standard' | 'deep';
-export type WordSource = 'found' | 'revealed';
 export type MessageTone = 'success' | 'error' | 'info';
-export type GameMode = 'free' | 'sprint';
-export type SprintStatus = 'idle' | 'running' | 'paused' | 'finished';
+export type SprintStatus = 'idle' | 'running' | 'finished';
 
 export interface Puzzle {
   id: number;
@@ -16,20 +14,8 @@ export interface Message {
   text: string;
 }
 
-export interface Rank {
-  name: string;
-  threshold: number;
-}
-
-export interface RankProgress {
-  rank: Rank;
-  nextRank: Rank | null;
-  pointsToNext: number;
-}
-
 export interface LedgerEntry {
   word: string;
-  source: WordSource;
 }
 
 export interface SprintResult {

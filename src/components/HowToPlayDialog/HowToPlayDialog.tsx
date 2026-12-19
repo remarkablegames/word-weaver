@@ -9,8 +9,8 @@ export function HowToPlayDialog({ onClose }: HowToPlayDialogProps) {
     <Dialog onClose={onClose} title="How to play">
       <div className="space-y-5 text-base leading-relaxed">
         <p>
-          Weave as many words as you can from seven letters. Each tile can be
-          used once per word, and words need at least three letters.
+          Weave as many words as you can from seven letters in one minute. Each
+          tile can be used once per word, and words need at least three letters.
         </p>
 
         <div>
@@ -22,18 +22,11 @@ export function HowToPlayDialog({ onClose }: HowToPlayDialogProps) {
               A three-letter word is worth 1 point; each extra letter adds 1.
             </li>
             <li>Use all seven letters in one word for a +3 pangram bonus.</li>
-            <li>Revealed words join the ledger but earn 0 points.</li>
+            <li>
+              Consecutive valid words build momentum: +1 for the second word,
+              rising to +5. A wrong guess or duplicate resets the chain.
+            </li>
           </ul>
-        </div>
-
-        <div>
-          <h3 className="text-accent dark:text-accent-bright text-sm font-semibold tracking-[0.14em] uppercase">
-            Free play
-          </h3>
-          <p className="text-ink-muted dark:text-cream-muted mt-1.5 text-sm leading-relaxed">
-            There's no timer. Find or reveal every word to complete the issue,
-            then move on to the next one.
-          </p>
         </div>
 
         <div>
@@ -41,9 +34,11 @@ export function HowToPlayDialog({ onClose }: HowToPlayDialogProps) {
             Sprint
           </h3>
           <p className="text-ink-muted dark:text-cream-muted mt-1.5 text-sm leading-relaxed">
-            Race the two-minute clock on the current issue. Consecutive words
-            build a momentum bonus of up to +5 points, while a wrong guess or
-            duplicate resets the chain. Hiding the tab pauses the clock.
+            Every sprint picks a random issue and starts a fresh 60-second
+            clock. Find 5 words in an issue to clear it and move on to a harder
+            issue — the clock, score, and chain carry over. There is no pause,
+            so the clock keeps running if you switch tabs or open this guide.
+            Your best score is saved locally.
           </p>
         </div>
 

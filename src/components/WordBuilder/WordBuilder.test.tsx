@@ -13,7 +13,6 @@ const BASE_PROPS = {
   onClear: vi.fn(),
   onShuffle: vi.fn(),
   onSubmit: vi.fn(),
-  onReveal: vi.fn(),
 };
 
 describe('WordBuilder', () => {
@@ -21,9 +20,9 @@ describe('WordBuilder', () => {
     vi.clearAllMocks();
   });
 
-  it('renders the empty free-play builder and handles controls', async () => {
+  it('renders the empty builder and handles controls', async () => {
     const user = userEvent.setup();
-    render(<WordBuilder {...BASE_PROPS} mode="free" />);
+    render(<WordBuilder {...BASE_PROPS} />);
 
     expect(screen.getByText(/Type or tap letters/)).toBeVisible();
     expect(screen.getByRole('button', { name: 'Add word' })).toBeDisabled();
@@ -41,12 +40,13 @@ describe('WordBuilder', () => {
       .filter((button) => button.hasAttribute('data-letter-tile'))
       .map((button) => button.getAttribute('aria-label'));
     expect(order).toHaveLength(7);
+    expect(
+      screen.queryByRole('button', { name: 'Reveal a word' }),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByText(/Stuck\?/)).not.toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Shuffle' }));
     expect(BASE_PROPS.onShuffle).toHaveBeenCalledTimes(1);
-
-    await user.click(screen.getByRole('button', { name: 'Reveal a word' }));
-    expect(BASE_PROPS.onReveal).toHaveBeenCalledTimes(1);
   });
 
   it('shows input, used tiles, messages, and enabled actions', async () => {
@@ -57,7 +57,6 @@ describe('WordBuilder', () => {
         input="cde"
         inputError
         message={{ id: 1, tone: 'error', text: 'Not in the word list.' }}
-        mode="free"
       />,
     );
 
@@ -91,7 +90,6 @@ describe('WordBuilder', () => {
         {...BASE_PROPS}
         input=""
         message={{ id: 2, tone: 'success', text: 'Woven!' }}
-        mode="free"
       />,
     );
     expect(screen.getByRole('status')).toHaveTextContent('Woven!');
@@ -101,29 +99,8 @@ describe('WordBuilder', () => {
         {...BASE_PROPS}
         input=""
         message={{ id: 3, tone: 'info', text: 'Already found.' }}
-        mode="free"
       />,
     );
     expect(screen.getByRole('status')).toHaveTextContent('Already found.');
-  });
-
-  it('renders sprint mode without reveal controls', () => {
-    render(
-      <WordBuilder
-        {...BASE_PROPS}
-        input="c"
-        message={null}
-        mode="sprint"
-        onReveal={undefined}
-      />,
-    );
-
-    expect(
-      screen.queryByRole('button', { name: 'Reveal a word' }),
-    ).not.toBeInTheDocument();
-    expect(screen.queryByText(/Stuck\?/)).not.toBeInTheDocument();
-    expect(screen.getByRole('group', { name: 'Your word' })).toHaveTextContent(
-      'C',
-    );
   });
 });
