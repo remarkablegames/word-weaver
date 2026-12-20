@@ -22,6 +22,8 @@ Or download for desktop:
 - [macOS](https://github.com/remarkablegames/word-weaver/releases/latest/download/macos.zip)
 - [Linux](https://github.com/remarkablegames/word-weaver/releases/latest/download/linux.zip)
 
+Watch the [YouTube video](https://youtu.be/2cPfHL5wHis).
+
 ## How to Play
 
 - **Game:** every round starts with a 30-second clock on an easy set of letters. Difficulty ramps with elapsed play time: easy for the first 30 seconds, normal for the next 30, then hard.
