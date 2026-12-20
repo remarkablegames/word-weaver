@@ -79,7 +79,7 @@ describe('App', () => {
     expect(screen.getByText(/next \+0/)).toBeVisible();
     expect(screen.getByText(/Type or tap letters/)).toBeVisible();
     expect(
-      screen.getByRole('button', { name: 'New letters −4s' }),
+      screen.getByRole('button', { name: 'New letters −3s' }),
     ).toBeVisible();
 
     await user.keyboard(THREE_LETTER_WORD);
@@ -97,7 +97,7 @@ describe('App', () => {
     expect(screen.getByText(/Type or tap letters/)).toBeVisible();
 
     await user.keyboard(`${THREE_LETTER_WORD}{Enter}`);
-    expect(screen.getByText('Woven! ALE: +1 point, +2s.')).toBeVisible();
+    expect(screen.getByText('Woven! ALE: +1 point, +3s.')).toBeVisible();
     expect(screen.getByText(/next \+1/)).toBeVisible();
     expect(screen.getByText('1 word')).toBeVisible();
     expect(
@@ -119,7 +119,7 @@ describe('App', () => {
     expect(getWordDisplay()).toHaveTextContent(FOUR_LETTER_WORD.toUpperCase());
     await user.keyboard('{Enter}');
     expect(
-      screen.getByText('Woven! LATE: +2 points, +1 momentum, +3s.'),
+      screen.getByText('Woven! LATE: +2 points, +1 momentum, +4s.'),
     ).toBeVisible();
     expect(screen.getByText(/next \+2/)).toBeVisible();
     expect(screen.getByText('2 words')).toBeVisible();
@@ -155,7 +155,7 @@ describe('App', () => {
 
     await user.keyboard(`${FOUR_LETTER_WORD}{Enter}`);
 
-    expect(screen.getByText('Woven! LATE: +2 points, +3s.')).toBeVisible();
+    expect(screen.getByText('Woven! LATE: +2 points, +4s.')).toBeVisible();
     expect(shuffleButton).not.toHaveFocus();
   });
 
@@ -260,10 +260,10 @@ describe('App', () => {
     submitGuess(THREE_LETTER_WORD);
     expect(
       screen.getByRole('timer', { name: 'Time remaining' }),
-    ).toHaveTextContent('0:22');
+    ).toHaveTextContent('0:23');
     expect(screen.getByText('1 word')).toBeVisible();
 
-    fireEvent.click(screen.getByRole('button', { name: 'New letters −4s' }));
+    fireEvent.click(screen.getByRole('button', { name: 'New letters −3s' }));
 
     expect(
       screen.getByRole('heading', {
@@ -272,8 +272,8 @@ describe('App', () => {
     ).toBeVisible();
     expect(
       screen.getByRole('timer', { name: 'Time remaining' }),
-    ).toHaveTextContent('0:18');
-    expect(screen.getByText('Fresh letters — −4s.')).toBeVisible();
+    ).toHaveTextContent('0:20');
+    expect(screen.getByText('Fresh letters — −3s.')).toBeVisible();
     expect(screen.getByText('0 words')).toBeVisible();
     expect(screen.getByText('Words you find are stored here.')).toBeVisible();
     expect(screen.getByText(/next \+1/)).toBeVisible();
@@ -283,7 +283,7 @@ describe('App', () => {
     });
     expect(
       screen.getByRole('timer', { name: 'Time remaining' }),
-    ).toHaveTextContent('0:17');
+    ).toHaveTextContent('0:19');
 
     fireEvent.click(screen.getByRole('button', { name: 'End game' }));
 
@@ -329,7 +329,7 @@ describe('App', () => {
     ).toBeVisible();
     expect(
       screen.getByRole('timer', { name: 'Time remaining' }),
-    ).toHaveTextContent('0:16');
+    ).toHaveTextContent('0:17');
 
     fireEvent.keyDown(window, { key: ' ' });
 
@@ -340,10 +340,10 @@ describe('App', () => {
     ).toBeVisible();
     expect(
       screen.getByRole('timer', { name: 'Time remaining' }),
-    ).toHaveTextContent('0:12');
+    ).toHaveTextContent('0:14');
 
     const newLettersButton = screen.getByRole('button', {
-      name: 'New letters −4s',
+      name: 'New letters −3s',
     });
     newLettersButton.focus();
     fireEvent.keyDown(newLettersButton, { key: ' ' });
@@ -355,7 +355,7 @@ describe('App', () => {
     ).toBeVisible();
     expect(
       screen.getByRole('timer', { name: 'Time remaining' }),
-    ).toHaveTextContent('0:12');
+    ).toHaveTextContent('0:14');
   });
 
   it('announces warnings and finishes when the clock reaches zero', () => {

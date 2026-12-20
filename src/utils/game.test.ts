@@ -28,16 +28,16 @@ describe('game helpers', () => {
   });
 
   it('awards time for valid words and pangrams', () => {
-    expect(WORD_TIME_BONUS_MS).toBe(2000);
+    expect(WORD_TIME_BONUS_MS).toBe(3000);
     expect(EXTRA_LETTER_TIME_BONUS_MS).toBe(1000);
     expect(PANGRAM_TIME_BONUS_MS).toBe(2000);
-    expect(NEW_LETTERS_PENALTY_MS).toBe(4000);
+    expect(NEW_LETTERS_PENALTY_MS).toBe(3000);
 
-    expect(getWordTimeBonusMs('age', false)).toBe(2000);
-    expect(getWordTimeBonusMs('code', false)).toBe(3000);
-    expect(getWordTimeBonusMs('gainers', false)).toBe(6000);
-    expect(getWordTimeBonusMs('gainers', true)).toBe(8000);
-    expect(getWordTimeBonusMs('ab', false)).toBe(2000);
+    expect(getWordTimeBonusMs('age', false)).toBe(3000);
+    expect(getWordTimeBonusMs('code', false)).toBe(4000);
+    expect(getWordTimeBonusMs('gainers', false)).toBe(7000);
+    expect(getWordTimeBonusMs('gainers', true)).toBe(9000);
+    expect(getWordTimeBonusMs('ab', false)).toBe(3000);
   });
 
   it('ramps difficulty by elapsed play time', () => {

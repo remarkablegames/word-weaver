@@ -17,7 +17,7 @@ describe('HowToPlayDialog', () => {
     expect(screen.getByText(/There is no pause/)).toBeVisible();
     expect(screen.getByText('New letters')).toBeVisible();
     expect(screen.getByText(/Difficulty ramps/)).toBeVisible();
-    expect(screen.getByText(/costs 4 seconds/)).toBeVisible();
+    expect(screen.getByText(/costs 3 seconds/)).toBeVisible();
     expect(screen.getByText(/Click New letters or press Space/)).toBeVisible();
     expect(screen.getByText(/start or try again/)).toBeVisible();
     expect(screen.getByText('Keyboard')).toBeVisible();

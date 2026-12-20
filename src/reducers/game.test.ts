@@ -225,10 +225,10 @@ describe('gameReducer', () => {
       chain: 1,
       longestChain: 1,
       wordsFound: 1,
-      timeAdjustmentMs: 2000,
+      timeAdjustmentMs: 3000,
       discoveries: { age: true },
       inputError: false,
-      message: { tone: 'success', text: 'Woven! AGE: +1 point, +2s.' },
+      message: { tone: 'success', text: 'Woven! AGE: +1 point, +3s.' },
     });
 
     const second = submitWord(first, 'airs');
@@ -238,11 +238,11 @@ describe('gameReducer', () => {
       chain: 2,
       longestChain: 2,
       wordsFound: 2,
-      timeAdjustmentMs: 5000,
+      timeAdjustmentMs: 7000,
       discoveries: { age: true, airs: true },
       message: {
         tone: 'success',
-        text: 'Woven! AIRS: +2 points, +1 momentum, +3s.',
+        text: 'Woven! AIRS: +2 points, +1 momentum, +4s.',
       },
     });
 
@@ -253,10 +253,10 @@ describe('gameReducer', () => {
       chain: 3,
       longestChain: 3,
       wordsFound: 3,
-      timeAdjustmentMs: 13000,
+      timeAdjustmentMs: 16000,
       message: {
         tone: 'success',
-        text: 'Woven! GAINERS: +8 points, +2 momentum, +8s — pangram.',
+        text: 'Woven! GAINERS: +8 points, +2 momentum, +9s — pangram.',
       },
     });
   });
@@ -274,7 +274,7 @@ describe('gameReducer', () => {
       chain: 5,
       longestChain: 5,
       score: 27,
-      timeAdjustmentMs: 21000,
+      timeAdjustmentMs: 26000,
     });
   });
 
@@ -296,11 +296,11 @@ describe('gameReducer', () => {
       chain: 2,
       longestChain: 2,
       wordsFound: 2,
-      timeAdjustmentMs: 1000,
+      timeAdjustmentMs: 4000,
       inputError: false,
       message: {
         tone: 'info',
-        text: 'Fresh letters — −4s.',
+        text: 'Fresh letters — −3s.',
       },
     });
     expect(swapped.letterOrder).toBe(getInitialLetterOrder(NEXT_PUZZLE));
@@ -312,7 +312,7 @@ describe('gameReducer', () => {
       puzzle: NEXT_PUZZLE,
     });
 
-    expect(swapped.timeAdjustmentMs).toBe(-4000);
+    expect(swapped.timeAdjustmentMs).toBe(-3000);
   });
 
   it('resets the chain on short, invalid, and duplicate submissions', () => {
@@ -329,7 +329,7 @@ describe('gameReducer', () => {
       inputError: true,
       chain: 0,
       longestChain: 2,
-      timeAdjustmentMs: 5000,
+      timeAdjustmentMs: 7000,
       message: {
         tone: 'error',
         text: 'Words need at least 3 letters.',
@@ -344,7 +344,7 @@ describe('gameReducer', () => {
       input: 'ags',
       inputError: true,
       chain: 0,
-      timeAdjustmentMs: 5000,
+      timeAdjustmentMs: 7000,
       message: {
         tone: 'error',
         text: 'Not in the word list. Try again.',
@@ -363,7 +363,7 @@ describe('gameReducer', () => {
       inputError: false,
       chain: 0,
       score: 4,
-      timeAdjustmentMs: 5000,
+      timeAdjustmentMs: 7000,
       message: {
         tone: 'info',
         text: 'AGE is already in this game.',
@@ -387,9 +387,9 @@ describe('gameReducer', () => {
     expect(result.score).toBe(16);
     expect(result.chain).toBe(6);
     expect(result.longestChain).toBe(6);
-    expect(result.timeAdjustmentMs).toBe(2000);
+    expect(result.timeAdjustmentMs).toBe(3000);
     expect(result.message?.text).toBe(
-      'Woven! AGE: +1 point, +5 momentum, +2s.',
+      'Woven! AGE: +1 point, +5 momentum, +3s.',
     );
   });
 

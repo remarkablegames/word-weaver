@@ -23,10 +23,10 @@ Or download for desktop:
 ## How to Play
 
 - **Game:** every round starts with a 30-second clock on an easy set of letters. Difficulty ramps with elapsed play time: easy for the first 30 seconds, normal for the next 30, then hard.
-- **Time:** each valid word adds 2 seconds, plus 1 second for every 3+ word. A seven-letter pangram adds another 2 seconds. The round ends when the clock reaches zero.
+- **Time:** each valid word adds 3 seconds, plus 1 second for every 3+ word. A seven-letter pangram adds another 2 seconds. The round ends when the clock reaches zero.
 - **Scoring:** a three-letter word is worth 1 point, and each extra letter adds 1 point (7 letters = 5 points). A seven-letter pangram earns a +3 bonus, for 8 points total.
 - **Momentum:** consecutive valid words earn a growing bonus. +1 for the second word in a row, up to +5. A wrong guess, duplicate, or word shorter than three letters resets the chain.
-- **New letters:** click `New letters` or press <kbd>Space</kbd> when the page has focus to swap all seven letters for a random puzzle from the current difficulty tier for a 4-second penalty. Score, chain, and word count carry over.
+- **New letters:** click `New letters` or press <kbd>Space</kbd> when the page has focus to swap all seven letters for a random puzzle from the current difficulty tier for a 3-second penalty. Score, chain, and word count carry over.
 - **Build words:** type letters or tap the letter tiles. Each tile can be used once per word. Words must be at least three letters long.
 - **Score:** your highest score is saved locally.
 - **Controls:** type letters, press <kbd>Enter</kbd> to add a word, <kbd>Backspace</kbd> to remove the last letter, <kbd>Escape</kbd> to clear your input, and <kbd>Space</kbd> for new letters. On the start or results screen, press <kbd>Space</kbd> or <kbd>Enter</kbd> to start or try again.

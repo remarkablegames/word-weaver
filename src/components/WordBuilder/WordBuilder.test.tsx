@@ -33,7 +33,7 @@ describe('WordBuilder', () => {
     ).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Shuffle' })).toBeEnabled();
     expect(
-      screen.getByRole('button', { name: 'New letters −4s' }),
+      screen.getByRole('button', { name: 'New letters −3s' }),
     ).toBeEnabled();
     expect(screen.getByText('or press Space')).toBeVisible();
 
@@ -53,7 +53,7 @@ describe('WordBuilder', () => {
     await user.click(screen.getByRole('button', { name: 'Shuffle' }));
     expect(BASE_PROPS.onShuffle).toHaveBeenCalledTimes(1);
 
-    await user.click(screen.getByRole('button', { name: 'New letters −4s' }));
+    await user.click(screen.getByRole('button', { name: 'New letters −3s' }));
     expect(BASE_PROPS.onNewLetters).toHaveBeenCalledTimes(1);
   });
 

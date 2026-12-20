@@ -36,7 +36,7 @@ export function HowToPlayDialog({ onClose }: HowToPlayDialogProps) {
             Time
           </h3>
           <p className="text-ink-muted dark:text-cream-muted mt-1.5 text-sm leading-relaxed">
-            Every game starts with 30 seconds. Each valid word adds 2 seconds,
+            Every game starts with 30 seconds. Each valid word adds 3 seconds,
             plus 1 second for every letter beyond three. A pangram adds another
             2 seconds. There is no pause, so the clock keeps running if you
             switch tabs or open this guide.
@@ -49,7 +49,7 @@ export function HowToPlayDialog({ onClose }: HowToPlayDialogProps) {
           </h3>
           <p className="text-ink-muted dark:text-cream-muted mt-1.5 text-sm leading-relaxed">
             Stuck? New letters swaps all seven tiles for another puzzle from the
-            tier for your elapsed play time and costs 4 seconds. Difficulty
+            tier for your elapsed play time and costs 3 seconds. Difficulty
             ramps as you play: Easy for the first 30 seconds, Normal for the
             next 30, then Hard. Your score, chain, and word count carry over.
             Click New letters or press Space when the page has focus. Your best

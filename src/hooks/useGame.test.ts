@@ -126,8 +126,8 @@ describe('useGame', () => {
     expect(result.current.longestChain).toBe(1);
     expect(result.current.discoveries).toEqual({ [THREE_LETTER_WORD]: true });
     expect(result.current.wordsFound).toBe(1);
-    expect(result.current.timeAdjustmentMs).toBe(2000);
-    expect(result.current.remainingMs).toBe(32000);
+    expect(result.current.timeAdjustmentMs).toBe(3000);
+    expect(result.current.remainingMs).toBe(33000);
 
     act(() => {
       typeWord(result.current, FOUR_LETTER_WORD);
@@ -136,8 +136,8 @@ describe('useGame', () => {
     expect(result.current.score).toBe(4);
     expect(result.current.chain).toBe(2);
     expect(result.current.wordsFound).toBe(2);
-    expect(result.current.timeAdjustmentMs).toBe(5000);
-    expect(result.current.remainingMs).toBe(35000);
+    expect(result.current.timeAdjustmentMs).toBe(7000);
+    expect(result.current.remainingMs).toBe(37000);
 
     act(() => {
       result.current.end();
@@ -183,18 +183,18 @@ describe('useGame', () => {
       typeWord(result.current, THREE_LETTER_WORD);
       result.current.submit();
     });
-    expect(result.current.remainingMs).toBe(22000);
+    expect(result.current.remainingMs).toBe(23000);
 
     act(() => {
       typeWord(result.current, FOUR_LETTER_WORD);
       result.current.submit();
     });
-    expect(result.current.remainingMs).toBe(25000);
+    expect(result.current.remainingMs).toBe(27000);
 
     act(() => {
       vi.advanceTimersByTime(1000);
     });
-    expect(result.current.remainingMs).toBe(24000);
+    expect(result.current.remainingMs).toBe(26000);
   });
 
   it('swaps to a same-tier puzzle for a time penalty and keeps progress', () => {
@@ -219,7 +219,7 @@ describe('useGame', () => {
       typeWord(result.current, THREE_LETTER_WORD);
       result.current.submit();
     });
-    expect(result.current.remainingMs).toBe(22000);
+    expect(result.current.remainingMs).toBe(23000);
 
     act(() => {
       result.current.newLetters();
@@ -231,20 +231,20 @@ describe('useGame', () => {
       DIFFICULTY_LABELS[expectedPuzzle.difficulty],
     );
     expect(result.current.status).toBe('running');
-    expect(result.current.remainingMs).toBe(18000);
+    expect(result.current.remainingMs).toBe(20000);
     expect(result.current.score).toBe(1);
     expect(result.current.chain).toBe(1);
     expect(result.current.longestChain).toBe(1);
     expect(result.current.wordsFound).toBe(1);
-    expect(result.current.timeAdjustmentMs).toBe(-2000);
+    expect(result.current.timeAdjustmentMs).toBe(0);
     expect(result.current.discoveries).toEqual({});
     expect(result.current.input).toBe('');
-    expect(result.current.message?.text).toBe('Fresh letters — −4s.');
+    expect(result.current.message?.text).toBe('Fresh letters — −3s.');
 
     act(() => {
       vi.advanceTimersByTime(1000);
     });
-    expect(result.current.remainingMs).toBe(17000);
+    expect(result.current.remainingMs).toBe(19000);
   });
 
   it('does not reuse any puzzle already seen in the round', () => {
@@ -265,7 +265,7 @@ describe('useGame', () => {
     }
 
     expect(new Set(puzzleIds).size).toBe(puzzleIds.length);
-    expect(result.current.remainingMs).toBe(10000);
+    expect(result.current.remainingMs).toBe(15000);
   });
 
   it('ramps from easy to normal to hard based on elapsed play time', () => {
@@ -371,8 +371,8 @@ describe('useGame', () => {
 
     expect(result.current.puzzle).toBe(FIRST_PUZZLE);
     expect(result.current.status).toBe('running');
-    expect(result.current.remainingMs).toBe(33000);
-    expect(result.current.timeAdjustmentMs).toBe(13000);
+    expect(result.current.remainingMs).toBe(38000);
+    expect(result.current.timeAdjustmentMs).toBe(18000);
     expect(result.current.score).toBe(18);
     expect(result.current.chain).toBe(5);
     expect(result.current.longestChain).toBe(5);
