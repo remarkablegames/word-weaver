@@ -1,3 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-  <text y=".9em" font-size="90">🧵</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img">
+  <title>Word Weaver</title>
+  <rect width="100" height="100" fill="#f5efe3" />
+  <rect x="11" y="11" width="82" height="82" rx="12" fill="#c84321" />
+  <rect x="7" y="7" width="82" height="82" rx="12" fill="#1d1a15" />
+  <path
+    d="M71.9 28.1 L67 26.4 L67.4 25.3 L81 25.3 L80.7 26.4 L75.5 28.2 L51.4 71.1 L46.8 71.1 L45.2 33.5 L47.3 32.9 L22.6 71.1 L17.9 71.1 L19.2 28.3 L15 26.4 L15.3 25.3 L34 25.3 L33.7 26.4 L27.9 28.2 L26.6 62.4 L25 62.4 L48.9 24.9 L53.7 24.9 L55.1 62.9 L52.8 63.3 Z"
+    fill="#f5efe3"
+  />
 </svg>
