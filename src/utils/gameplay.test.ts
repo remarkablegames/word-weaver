@@ -11,6 +11,7 @@ import {
 
 const PUZZLE: Puzzle = {
   id: 3,
+  difficulty: 'normal',
   letters: 'aeginrs',
   answers: ['age', 'airs', 'earing', 'earn', 'gainers'],
 };

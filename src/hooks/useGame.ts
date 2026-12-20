@@ -1,14 +1,15 @@
 import { useEffect, useReducer, useRef, useState } from 'react';
-import { GAME_DURATION_MS } from 'src/constants';
+import { DIFFICULTY_LABELS, GAME_DURATION_MS } from 'src/constants';
 import { PUZZLES } from 'src/data/puzzles';
 import type { GameAction, GameState } from 'src/reducers/game';
 import { createGameState, gameReducer } from 'src/reducers/game';
 import { loadGameBest, saveGameBest } from 'src/services/storage';
 import type { Puzzle } from 'src/types';
+import { getDifficultyForElapsedMs } from 'src/utils/game';
 import { pickNewLettersPuzzle, pickRandomPuzzle } from 'src/utils/puzzles';
-import { getDifficultyLabel } from 'src/utils/scoring';
 
 const TICK_INTERVAL_MS = 100;
+const EASY_PUZZLES = PUZZLES.filter((puzzle) => puzzle.difficulty === 'easy');
 
 interface GameSessionState {
   game: GameState;
@@ -45,7 +46,7 @@ function gameSessionReducer(
 export function useGame() {
   const [gameState, dispatch] = useReducer(
     gameSessionReducer,
-    PUZZLES,
+    EASY_PUZZLES,
     createGameSessionState,
   );
   const [remainingMs, setRemainingMs] = useState(GAME_DURATION_MS);
@@ -55,10 +56,11 @@ export function useGame() {
   });
   const appliedTimeAdjustmentRef = useRef(0);
   const usedPuzzleIdsRef = useRef<number[]>([]);
+  const startedAtRef = useRef(0);
 
   const { bestScore, game: state } = gameState;
   const puzzle = PUZZLES[state.puzzleId - 1];
-  const difficultyLabel = getDifficultyLabel(puzzle.answers.length);
+  const difficultyLabel = DIFFICULTY_LABELS[puzzle.difficulty];
 
   useEffect(() => {
     saveGameBest(bestScore);
@@ -136,10 +138,11 @@ export function useGame() {
     const nextPuzzle =
       state.status === 'idle'
         ? puzzle
-        : pickRandomPuzzle(PUZZLES, Math.random, puzzle.id);
+        : pickRandomPuzzle(EASY_PUZZLES, Math.random, puzzle.id);
 
     appliedTimeAdjustmentRef.current = 0;
     usedPuzzleIdsRef.current = [nextPuzzle.id];
+    startedAtRef.current = Date.now();
     timerRef.current.remaining = GAME_DURATION_MS;
     setRemainingMs(GAME_DURATION_MS);
     dispatch({ type: 'start', puzzle: nextPuzzle, bestScore });
@@ -170,8 +173,12 @@ export function useGame() {
       return;
     }
 
+    const difficulty = getDifficultyForElapsedMs(
+      Date.now() - startedAtRef.current,
+    );
     const nextPuzzle = pickNewLettersPuzzle(
       PUZZLES,
+      difficulty,
       puzzle,
       Math.random,
       usedPuzzleIdsRef.current,

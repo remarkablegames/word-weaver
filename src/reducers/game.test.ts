@@ -5,12 +5,14 @@ import { createGameState, gameReducer } from './game';
 
 const PUZZLE: Puzzle = {
   id: 3,
+  difficulty: 'normal',
   letters: 'aeginrs',
   answers: ['age', 'airs', 'earing', 'earn', 'gainers'],
 };
 
 const NEXT_PUZZLE: Puzzle = {
   id: 4,
+  difficulty: 'normal',
   letters: 'eilnrst',
   answers: ['inlet', 'islet', 'listen', 'lister', 'tinsel'],
 };

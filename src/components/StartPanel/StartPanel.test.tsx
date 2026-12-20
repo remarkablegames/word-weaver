@@ -20,6 +20,7 @@ describe('StartPanel', () => {
     expect(screen.getByText('0:30')).toBeVisible();
     expect(screen.getByText('Personal best')).toBeVisible();
     expect(screen.getByText('9')).toBeVisible();
+    expect(screen.getByText(/Difficulty rises/)).toBeVisible();
     expect(screen.getByText(/Swap in a fresh set of letters/)).toBeVisible();
 
     await user.click(screen.getByRole('button', { name: 'Start game' }));

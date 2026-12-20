@@ -4,6 +4,7 @@ export type GameStatus = 'idle' | 'running' | 'finished';
 
 export interface Puzzle {
   id: number;
+  difficulty: Difficulty;
   letters: string;
   answers: readonly string[];
 }

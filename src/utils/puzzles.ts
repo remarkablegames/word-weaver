@@ -1,6 +1,4 @@
-import type { Puzzle } from 'src/types';
-
-import { getDifficulty } from './scoring';
+import type { Difficulty, Puzzle } from 'src/types';
 
 export function pickRandomPuzzle(
   puzzles: readonly Puzzle[],
@@ -18,21 +16,21 @@ export function pickRandomPuzzle(
 
 export function pickNewLettersPuzzle(
   puzzles: readonly Puzzle[],
+  difficulty: Difficulty,
   current: Puzzle,
   random: () => number = Math.random,
   excludeIds: readonly number[] = [],
 ) {
-  const difficulty = getDifficulty(current.answers.length);
   const tier = puzzles.filter(
-    (puzzle) => getDifficulty(puzzle.answers.length) === difficulty,
+    (puzzle) => puzzle.difficulty === difficulty && puzzle.id !== current.id,
   );
-  const withoutCurrent = tier.filter((puzzle) => puzzle.id !== current.id);
-  const unused = withoutCurrent.filter(
-    (puzzle) => !excludeIds.includes(puzzle.id),
-  );
-  const pool = unused.length > 0 ? unused : withoutCurrent;
-  const fallbackPool =
-    pool.length > 0 ? pool : tier.length > 0 ? tier : puzzles;
+  const unused = tier.filter((puzzle) => !excludeIds.includes(puzzle.id));
+  const pool =
+    unused.length > 0
+      ? unused
+      : tier.length > 0
+        ? tier
+        : puzzles.filter((puzzle) => puzzle.id !== current.id);
 
-  return pickRandomPuzzle(fallbackPool, random);
+  return pickRandomPuzzle(pool.length > 0 ? pool : puzzles, random);
 }

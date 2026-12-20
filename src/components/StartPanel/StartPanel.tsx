@@ -24,8 +24,9 @@ export function StartPanel({ bestScore, onStart }: StartPanelProps) {
         Find as many words as you can.
       </h3>
       <p className="text-ink-muted dark:text-cream-muted mt-4 max-w-lg text-base leading-relaxed">
-        Finding words adds seconds to the clock. Stuck? Swap in a fresh set of
-        letters for a {NEW_LETTERS_PENALTY_MS / 1000}-second penalty.
+        Finding words adds seconds to the clock. Difficulty rises the longer you
+        survive. Stuck? Swap in a fresh set of letters for a{' '}
+        {NEW_LETTERS_PENALTY_MS / 1000}-second penalty.
       </p>
 
       <dl className="border-rule dark:border-rule-dark mt-6 flex flex-wrap gap-x-10 gap-y-4 border-y py-4">

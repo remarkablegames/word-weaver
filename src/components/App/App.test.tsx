@@ -8,6 +8,8 @@ import { App } from '.';
 
 const FIRST_PUZZLE = PUZZLES[0];
 const SECOND_PUZZLE = PUZZLES[1];
+const THREE_LETTER_WORD = 'ale';
+const FOUR_LETTER_WORD = 'late';
 
 function getWordDisplay() {
   return screen.getByRole('group', { name: 'Your word' });
@@ -80,48 +82,50 @@ describe('App', () => {
       screen.getByRole('button', { name: 'New letters −4s' }),
     ).toBeVisible();
 
-    await user.keyboard('cod');
-    expect(getWordDisplay()).toHaveTextContent('COD');
+    await user.keyboard(THREE_LETTER_WORD);
+    expect(getWordDisplay()).toHaveTextContent(THREE_LETTER_WORD.toUpperCase());
     await user.keyboard('{Backspace}');
-    expect(getWordDisplay()).toHaveTextContent('CO');
+    expect(getWordDisplay()).toHaveTextContent(
+      THREE_LETTER_WORD.slice(0, 2).toUpperCase(),
+    );
     await user.keyboard('{Escape}');
     expect(screen.getByText(/Type or tap letters/)).toBeVisible();
 
-    await user.keyboard('kel{Enter}');
+    await user.keyboard('aer{Enter}');
     expect(screen.getByText('Not in the word list. Try again.')).toBeVisible();
     await user.keyboard('{Escape}');
     expect(screen.getByText(/Type or tap letters/)).toBeVisible();
 
-    await user.keyboard('cod{Enter}');
-    expect(screen.getByText('Woven! COD: +1 point, +2s.')).toBeVisible();
+    await user.keyboard(`${THREE_LETTER_WORD}{Enter}`);
+    expect(screen.getByText('Woven! ALE: +1 point, +2s.')).toBeVisible();
     expect(screen.getByText(/next \+1/)).toBeVisible();
     expect(screen.getByText('1 word')).toBeVisible();
     expect(
       screen.getByRole('list', { name: 'Word ledger words' }),
-    ).toHaveTextContent('cod');
+    ).toHaveTextContent(THREE_LETTER_WORD);
 
-    await user.click(screen.getByRole('button', { name: 'Add letter C' }));
+    await user.click(screen.getByRole('button', { name: 'Add letter L' }));
     await user.click(screen.getByRole('button', { name: 'Clear' }));
     expect(screen.getByText(/Type or tap letters/)).toBeVisible();
 
-    await user.click(screen.getByRole('button', { name: 'Add letter C' }));
-    expect(getWordDisplay()).toHaveTextContent('C');
-    await user.click(screen.getByRole('button', { name: 'C, already used' }));
-    expect(screen.getByText('C is already in your word.')).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Add letter L' }));
+    expect(getWordDisplay()).toHaveTextContent('L');
+    await user.click(screen.getByRole('button', { name: 'L, already used' }));
+    expect(screen.getByText('L is already in your word.')).toBeVisible();
 
-    await user.click(screen.getByRole('button', { name: 'Add letter O' }));
-    await user.click(screen.getByRole('button', { name: 'Add letter D' }));
+    await user.click(screen.getByRole('button', { name: 'Add letter A' }));
+    await user.click(screen.getByRole('button', { name: 'Add letter T' }));
     await user.click(screen.getByRole('button', { name: 'Add letter E' }));
-    expect(getWordDisplay()).toHaveTextContent('CODE');
+    expect(getWordDisplay()).toHaveTextContent(FOUR_LETTER_WORD.toUpperCase());
     await user.keyboard('{Enter}');
     expect(
-      screen.getByText('Woven! CODE: +2 points, +1 momentum, +3s.'),
+      screen.getByText('Woven! LATE: +2 points, +1 momentum, +3s.'),
     ).toBeVisible();
     expect(screen.getByText(/next \+2/)).toBeVisible();
     expect(screen.getByText('2 words')).toBeVisible();
 
-    await user.keyboard('cod{Enter}');
-    expect(screen.getByText('COD is already in this game.')).toBeVisible();
+    await user.keyboard(`${THREE_LETTER_WORD}{Enter}`);
+    expect(screen.getByText('ALE is already in this game.')).toBeVisible();
     expect(screen.getByText(/next \+0/)).toBeVisible();
 
     const beforeShuffle = getTileLabels();
@@ -149,9 +153,9 @@ describe('App', () => {
     await user.click(shuffleButton);
     expect(shuffleButton).toHaveFocus();
 
-    await user.keyboard('cold{Enter}');
+    await user.keyboard(`${FOUR_LETTER_WORD}{Enter}`);
 
-    expect(screen.getByText('Woven! COLD: +2 points, +3s.')).toBeVisible();
+    expect(screen.getByText('Woven! LATE: +2 points, +3s.')).toBeVisible();
     expect(shuffleButton).not.toHaveFocus();
   });
 
@@ -164,7 +168,7 @@ describe('App', () => {
     expect(
       screen.getByRole('heading', { name: 'Puzzle No. 01' }),
     ).toBeVisible();
-    await user.keyboard('cod{Enter}');
+    await user.keyboard(`${THREE_LETTER_WORD}{Enter}`);
     await user.click(screen.getByRole('button', { name: 'End game' }));
     expect(screen.getByText('New personal best')).toBeVisible();
     expect(loadGameBest()).toBe(1);
@@ -195,7 +199,12 @@ describe('App', () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date('2026-01-01T00:00:00Z'));
     vi.spyOn(Math, 'random').mockReturnValue(0);
-    const nextPuzzle = pickNewLettersPuzzle(PUZZLES, FIRST_PUZZLE, () => 0);
+    const nextPuzzle = pickNewLettersPuzzle(
+      PUZZLES,
+      'easy',
+      FIRST_PUZZLE,
+      () => 0,
+    );
     render(<App />);
 
     fireEvent.click(screen.getByRole('button', { name: 'Start game' }));
@@ -206,7 +215,7 @@ describe('App', () => {
       screen.getByRole('timer', { name: 'Time remaining' }),
     ).toHaveTextContent('0:20');
 
-    submitGuess('cod');
+    submitGuess(THREE_LETTER_WORD);
     expect(
       screen.getByRole('timer', { name: 'Time remaining' }),
     ).toHaveTextContent('0:22');
@@ -249,11 +258,19 @@ describe('App', () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date('2026-01-01T00:00:00Z'));
     vi.spyOn(Math, 'random').mockReturnValue(0);
-    const nextPuzzle = pickNewLettersPuzzle(PUZZLES, FIRST_PUZZLE, () => 0);
-    const thirdPuzzle = pickNewLettersPuzzle(PUZZLES, nextPuzzle, () => 0, [
-      FIRST_PUZZLE.id,
-      nextPuzzle.id,
-    ]);
+    const nextPuzzle = pickNewLettersPuzzle(
+      PUZZLES,
+      'easy',
+      FIRST_PUZZLE,
+      () => 0,
+    );
+    const thirdPuzzle = pickNewLettersPuzzle(
+      PUZZLES,
+      'easy',
+      nextPuzzle,
+      () => 0,
+      [FIRST_PUZZLE.id, nextPuzzle.id],
+    );
     render(<App />);
 
     fireEvent.click(screen.getByRole('button', { name: 'Start game' }));
@@ -356,7 +373,7 @@ describe('App', () => {
     expect(screen.getByRole('dialog', { name: 'Instructions' })).toBeVisible();
     expect(screen.getByRole('dialog')).toHaveFocus();
 
-    fireEvent.keyDown(window, { key: 'c' });
+    fireEvent.keyDown(window, { key: 'a' });
     expect(getWordDisplay()).toHaveTextContent('Type or tap letters');
 
     act(() => {
@@ -370,7 +387,7 @@ describe('App', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(helpButton).toHaveFocus();
 
-    fireEvent.keyDown(window, { key: 'c' });
-    expect(getWordDisplay()).toHaveTextContent('C');
+    fireEvent.keyDown(window, { key: 'a' });
+    expect(getWordDisplay()).toHaveTextContent('A');
   });
 });

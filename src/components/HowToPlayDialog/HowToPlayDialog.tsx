@@ -48,10 +48,12 @@ export function HowToPlayDialog({ onClose }: HowToPlayDialogProps) {
             New letters
           </h3>
           <p className="text-ink-muted dark:text-cream-muted mt-1.5 text-sm leading-relaxed">
-            Stuck? New letters swaps all seven tiles for another puzzle of the
-            same difficulty and costs 4 seconds. Your score, chain, and word
-            count carry over. Click New letters or press Space when the page has
-            focus. Your best score is saved locally.
+            Stuck? New letters swaps all seven tiles for another puzzle from the
+            tier for your elapsed play time and costs 4 seconds. Difficulty
+            ramps as you play: Easy for the first 30 seconds, Normal for the
+            next 30, then Hard. Your score, chain, and word count carry over.
+            Click New letters or press Space when the page has focus. Your best
+            score is saved locally.
           </p>
         </div>
 

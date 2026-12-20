@@ -1,4 +1,5 @@
 import {
+  DIFFICULTY_RAMP_MS,
   EXTRA_LETTER_TIME_BONUS_MS,
   FINAL_STRETCH_MS,
   GAME_DURATION_MS,
@@ -10,6 +11,7 @@ import {
 
 import {
   formatClock,
+  getDifficultyForElapsedMs,
   getGameAnnouncement,
   getNextMomentumBonus,
   getWordTimeBonusMs,
@@ -36,6 +38,16 @@ describe('game helpers', () => {
     expect(getWordTimeBonusMs('gainers', false)).toBe(6000);
     expect(getWordTimeBonusMs('gainers', true)).toBe(8000);
     expect(getWordTimeBonusMs('ab', false)).toBe(2000);
+  });
+
+  it('ramps difficulty by elapsed play time', () => {
+    expect(DIFFICULTY_RAMP_MS).toBe(30000);
+    expect(getDifficultyForElapsedMs(0)).toBe('easy');
+    expect(getDifficultyForElapsedMs(29999)).toBe('easy');
+    expect(getDifficultyForElapsedMs(30000)).toBe('normal');
+    expect(getDifficultyForElapsedMs(59999)).toBe('normal');
+    expect(getDifficultyForElapsedMs(60000)).toBe('hard');
+    expect(getDifficultyForElapsedMs(120000)).toBe('hard');
   });
 
   it('formats a 30-second countdown clock', () => {

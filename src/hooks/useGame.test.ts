@@ -1,20 +1,35 @@
 import { act, renderHook } from '@testing-library/react';
-import { GAME_DURATION_MS } from 'src/constants';
+import { DIFFICULTY_LABELS, GAME_DURATION_MS } from 'src/constants';
 import { PUZZLES } from 'src/data/puzzles';
 import { loadGameBest, saveGameBest } from 'src/services/storage';
+import type { Puzzle } from 'src/types';
 import { pickNewLettersPuzzle } from 'src/utils/puzzles';
-import { getDifficultyLabel } from 'src/utils/scoring';
 
 import { useGame } from './useGame';
 
 const FIRST_PUZZLE = PUZZLES[0];
 const SECOND_PUZZLE = PUZZLES[1];
+const FIRST_LETTER = FIRST_PUZZLE.letters[0];
 
 function typeWord(game: ReturnType<typeof useGame>, word: string) {
   for (const letter of word) {
     game.addLetter(letter);
   }
 }
+
+function getAnswer(puzzle: Puzzle, length: number) {
+  const answer = puzzle.answers.find((word) => word.length === length);
+
+  if (answer === undefined) {
+    throw new Error(`No ${String(length)}-letter answer`);
+  }
+
+  return answer;
+}
+
+const THREE_LETTER_WORD = getAnswer(FIRST_PUZZLE, 3);
+const FOUR_LETTER_WORD = getAnswer(FIRST_PUZZLE, 4);
+const SECOND_ROUND_WORD = getAnswer(SECOND_PUZZLE, 3);
 
 describe('useGame', () => {
   beforeEach(() => {
@@ -39,7 +54,7 @@ describe('useGame', () => {
     expect(result.current.puzzleNumber).toBe(FIRST_PUZZLE.id);
     expect(result.current.totalWords).toBe(FIRST_PUZZLE.answers.length);
     expect(result.current.difficultyLabel).toBe(
-      getDifficultyLabel(FIRST_PUZZLE.answers.length),
+      DIFFICULTY_LABELS[FIRST_PUZZLE.difficulty],
     );
     expect(result.current.score).toBe(0);
     expect(result.current.chain).toBe(0);
@@ -85,13 +100,13 @@ describe('useGame', () => {
     });
 
     act(() => {
-      result.current.addLetter('c');
+      result.current.addLetter(FIRST_LETTER);
       result.current.backspace();
     });
     expect(result.current.input).toBe('');
 
     act(() => {
-      result.current.addLetter('c');
+      result.current.addLetter(FIRST_LETTER);
       result.current.clear();
     });
     expect(result.current.input).toBe('');
@@ -103,19 +118,19 @@ describe('useGame', () => {
     expect(result.current.letterOrder).not.toBe(order);
 
     act(() => {
-      typeWord(result.current, 'cod');
+      typeWord(result.current, THREE_LETTER_WORD);
       result.current.submit();
     });
     expect(result.current.score).toBe(1);
     expect(result.current.chain).toBe(1);
     expect(result.current.longestChain).toBe(1);
-    expect(result.current.discoveries).toEqual({ cod: true });
+    expect(result.current.discoveries).toEqual({ [THREE_LETTER_WORD]: true });
     expect(result.current.wordsFound).toBe(1);
     expect(result.current.timeAdjustmentMs).toBe(2000);
     expect(result.current.remainingMs).toBe(32000);
 
     act(() => {
-      typeWord(result.current, 'code');
+      typeWord(result.current, FOUR_LETTER_WORD);
       result.current.submit();
     });
     expect(result.current.score).toBe(4);
@@ -143,7 +158,7 @@ describe('useGame', () => {
     expect(result.current.bestScore).toBe(4);
 
     act(() => {
-      typeWord(result.current, 'gor');
+      typeWord(result.current, SECOND_ROUND_WORD);
       result.current.submit();
       result.current.end();
     });
@@ -165,13 +180,13 @@ describe('useGame', () => {
     expect(result.current.remainingMs).toBe(20000);
 
     act(() => {
-      typeWord(result.current, 'cod');
+      typeWord(result.current, THREE_LETTER_WORD);
       result.current.submit();
     });
     expect(result.current.remainingMs).toBe(22000);
 
     act(() => {
-      typeWord(result.current, 'code');
+      typeWord(result.current, FOUR_LETTER_WORD);
       result.current.submit();
     });
     expect(result.current.remainingMs).toBe(25000);
@@ -184,7 +199,12 @@ describe('useGame', () => {
 
   it('swaps to a same-tier puzzle for a time penalty and keeps progress', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0);
-    const expectedPuzzle = pickNewLettersPuzzle(PUZZLES, FIRST_PUZZLE, () => 0);
+    const expectedPuzzle = pickNewLettersPuzzle(
+      PUZZLES,
+      'easy',
+      FIRST_PUZZLE,
+      () => 0,
+    );
     const { result } = renderHook(() => useGame());
 
     act(() => {
@@ -196,7 +216,7 @@ describe('useGame', () => {
     expect(result.current.remainingMs).toBe(20000);
 
     act(() => {
-      typeWord(result.current, 'cod');
+      typeWord(result.current, THREE_LETTER_WORD);
       result.current.submit();
     });
     expect(result.current.remainingMs).toBe(22000);
@@ -208,7 +228,7 @@ describe('useGame', () => {
     expect(result.current.puzzle).toBe(expectedPuzzle);
     expect(result.current.puzzle).not.toBe(FIRST_PUZZLE);
     expect(result.current.difficultyLabel).toBe(
-      getDifficultyLabel(expectedPuzzle.answers.length),
+      DIFFICULTY_LABELS[expectedPuzzle.difficulty],
     );
     expect(result.current.status).toBe('running');
     expect(result.current.remainingMs).toBe(18000);
@@ -246,6 +266,66 @@ describe('useGame', () => {
 
     expect(new Set(puzzleIds).size).toBe(puzzleIds.length);
     expect(result.current.remainingMs).toBe(10000);
+  });
+
+  it('ramps from easy to normal to hard based on elapsed play time', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    const { result } = renderHook(() => useGame());
+    const longestWords = [...FIRST_PUZZLE.answers].sort(
+      (first, second) => second.length - first.length,
+    );
+    const normalPuzzle = pickNewLettersPuzzle(
+      PUZZLES,
+      'normal',
+      FIRST_PUZZLE,
+      () => 0,
+    );
+    const hardPuzzle = pickNewLettersPuzzle(
+      PUZZLES,
+      'hard',
+      normalPuzzle,
+      () => 0,
+      [FIRST_PUZZLE.id, normalPuzzle.id],
+    );
+
+    act(() => {
+      result.current.start();
+    });
+
+    for (const word of longestWords) {
+      if (result.current.remainingMs >= 95000) {
+        break;
+      }
+
+      act(() => {
+        typeWord(result.current, word);
+        result.current.submit();
+      });
+    }
+
+    expect(result.current.remainingMs).toBeGreaterThanOrEqual(95000);
+
+    act(() => {
+      vi.advanceTimersByTime(30000);
+    });
+    act(() => {
+      result.current.newLetters();
+    });
+
+    expect(result.current.status).toBe('running');
+    expect(result.current.puzzle).toBe(normalPuzzle);
+    expect(result.current.difficultyLabel).toBe('Normal');
+
+    act(() => {
+      vi.advanceTimersByTime(30000);
+    });
+    act(() => {
+      result.current.newLetters();
+    });
+
+    expect(result.current.status).toBe('running');
+    expect(result.current.puzzle).toBe(hardPuzzle);
+    expect(result.current.difficultyLabel).toBe('Hard');
   });
 
   it('finishes when the new-letters penalty reaches zero', () => {

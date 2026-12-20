@@ -1,38 +1,36 @@
-import type { Puzzle } from 'src/types';
+import type { Difficulty, Puzzle } from 'src/types';
 
 import { pickNewLettersPuzzle, pickRandomPuzzle } from './puzzles';
 
-function makePuzzle(id: number, answerCount: number): Puzzle {
+function makePuzzle(id: number, difficulty: Difficulty): Puzzle {
   return {
     id,
+    difficulty,
     letters: 'abcdefg',
-    answers: Array.from(
-      { length: answerCount },
-      (_, index) => `word${String(id)}x${String(index)}`,
-    ),
+    answers: [`word${String(id)}`],
   };
 }
 
-const LIGHT_A = makePuzzle(1, 54);
-const LIGHT_B = makePuzzle(2, 10);
-const LIGHT_C = makePuzzle(7, 20);
-const STANDARD_A = makePuzzle(3, 55);
-const STANDARD_B = makePuzzle(4, 89);
-const DEEP_A = makePuzzle(5, 90);
-const DEEP_B = makePuzzle(6, 120);
+const EASY_A = makePuzzle(1, 'easy');
+const EASY_B = makePuzzle(2, 'easy');
+const EASY_C = makePuzzle(7, 'easy');
+const NORMAL_A = makePuzzle(3, 'normal');
+const NORMAL_B = makePuzzle(4, 'normal');
+const HARD_A = makePuzzle(5, 'hard');
+const HARD_B = makePuzzle(6, 'hard');
 
 const PUZZLES: readonly Puzzle[] = [
-  LIGHT_A,
-  LIGHT_B,
-  LIGHT_C,
-  STANDARD_A,
-  STANDARD_B,
-  DEEP_A,
-  DEEP_B,
+  EASY_A,
+  EASY_B,
+  EASY_C,
+  NORMAL_A,
+  NORMAL_B,
+  HARD_A,
+  HARD_B,
 ];
 
 describe('pickRandomPuzzle', () => {
-  const RANDOM_POOL = [LIGHT_A, LIGHT_B, STANDARD_A];
+  const RANDOM_POOL = [EASY_A, EASY_B, NORMAL_A];
 
   it('picks a puzzle using the random source', () => {
     expect(pickRandomPuzzle(RANDOM_POOL, () => 0)).toBe(RANDOM_POOL[0]);
@@ -53,39 +51,50 @@ describe('pickRandomPuzzle', () => {
 });
 
 describe('pickNewLettersPuzzle', () => {
-  it('picks another puzzle from the same difficulty tier', () => {
-    expect(pickNewLettersPuzzle(PUZZLES, LIGHT_A, () => 0)).toBe(LIGHT_B);
-    expect(pickNewLettersPuzzle(PUZZLES, LIGHT_A, () => 0.99)).toBe(LIGHT_C);
-    expect(pickNewLettersPuzzle(PUZZLES, STANDARD_A, () => 0)).toBe(STANDARD_B);
-    expect(pickNewLettersPuzzle(PUZZLES, DEEP_A, () => 0)).toBe(DEEP_B);
+  it('picks another puzzle from the requested difficulty tier', () => {
+    expect(pickNewLettersPuzzle(PUZZLES, 'easy', EASY_A, () => 0)).toBe(EASY_B);
+    expect(pickNewLettersPuzzle(PUZZLES, 'easy', EASY_A, () => 0.99)).toBe(
+      EASY_C,
+    );
+    expect(pickNewLettersPuzzle(PUZZLES, 'normal', NORMAL_A, () => 0)).toBe(
+      NORMAL_B,
+    );
+    expect(pickNewLettersPuzzle(PUZZLES, 'hard', HARD_A, () => 0)).toBe(HARD_B);
   });
 
   it('avoids repeating the current puzzle when possible', () => {
-    expect(pickNewLettersPuzzle(PUZZLES, LIGHT_B, () => 0)).toBe(LIGHT_A);
-    expect(pickNewLettersPuzzle(PUZZLES, DEEP_B, () => 0)).toBe(DEEP_A);
+    expect(pickNewLettersPuzzle(PUZZLES, 'easy', EASY_B, () => 0)).toBe(EASY_A);
+    expect(pickNewLettersPuzzle(PUZZLES, 'hard', HARD_B, () => 0)).toBe(HARD_A);
   });
 
   it('avoids every puzzle already used in the round', () => {
     expect(
-      pickNewLettersPuzzle(PUZZLES, LIGHT_A, () => 0, [LIGHT_A.id, LIGHT_B.id]),
-    ).toBe(LIGHT_C);
-
-    expect(
-      pickNewLettersPuzzle(PUZZLES, LIGHT_A, () => 0, [
-        LIGHT_A.id,
-        LIGHT_B.id,
-        LIGHT_C.id,
+      pickNewLettersPuzzle(PUZZLES, 'easy', EASY_A, () => 0, [
+        EASY_A.id,
+        EASY_B.id,
       ]),
-    ).toBe(LIGHT_B);
+    ).toBe(EASY_C);
   });
 
-  it('falls back to all puzzles when the tier is empty', () => {
-    expect(pickNewLettersPuzzle([STANDARD_A], LIGHT_A, () => 0)).toBe(
-      STANDARD_A,
+  it('reuses tier puzzles once the whole tier is used', () => {
+    expect(
+      pickNewLettersPuzzle(PUZZLES, 'easy', EASY_A, () => 0, [
+        EASY_A.id,
+        EASY_B.id,
+        EASY_C.id,
+      ]),
+    ).toBe(EASY_B);
+  });
+
+  it('falls back to another tier when this tier has no alternative', () => {
+    expect(pickNewLettersPuzzle([NORMAL_A], 'easy', EASY_A, () => 0)).toBe(
+      NORMAL_A,
     );
   });
 
-  it('returns the current puzzle when it is the only one in its tier', () => {
-    expect(pickNewLettersPuzzle([DEEP_A], DEEP_A, () => 0)).toBe(DEEP_A);
+  it('returns the current puzzle when no alternative exists', () => {
+    expect(pickNewLettersPuzzle([HARD_A], 'hard', HARD_A, () => 0)).toBe(
+      HARD_A,
+    );
   });
 });

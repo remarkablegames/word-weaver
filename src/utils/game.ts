@@ -1,4 +1,5 @@
 import {
+  DIFFICULTY_RAMP_MS,
   EXTRA_LETTER_TIME_BONUS_MS,
   FINAL_STRETCH_MS,
   MAX_MOMENTUM_BONUS,
@@ -6,10 +7,22 @@ import {
   PANGRAM_TIME_BONUS_MS,
   WORD_TIME_BONUS_MS,
 } from 'src/constants';
-import type { GameStatus } from 'src/types';
+import type { Difficulty, GameStatus } from 'src/types';
 
 export function getNextMomentumBonus(chain: number) {
   return Math.min(chain, MAX_MOMENTUM_BONUS);
+}
+
+export function getDifficultyForElapsedMs(elapsedMs: number): Difficulty {
+  if (elapsedMs < DIFFICULTY_RAMP_MS) {
+    return 'easy';
+  }
+
+  if (elapsedMs < DIFFICULTY_RAMP_MS * 2) {
+    return 'normal';
+  }
+
+  return 'hard';
 }
 
 export function getWordTimeBonusMs(word: string, isPangram: boolean) {

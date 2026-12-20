@@ -1,6 +1,7 @@
 import type { Difficulty } from 'src/types';
 
 export const GAME_DURATION_MS = 30_000;
+export const DIFFICULTY_RAMP_MS = 30_000;
 export const FINAL_STRETCH_MS = 10_000;
 export const MAX_MOMENTUM_BONUS = 5;
 export const WORD_TIME_BONUS_MS = 2_000;
