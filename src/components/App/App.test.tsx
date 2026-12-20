@@ -31,6 +31,10 @@ function submitGuess(word: string) {
   fireEvent.keyDown(window, { key: 'Enter' });
 }
 
+function getEndGameButton() {
+  return screen.getAllByRole('button', { name: 'End game' })[0];
+}
+
 describe('App', () => {
   beforeEach(() => {
     window.localStorage.clear();
@@ -46,9 +50,13 @@ describe('App', () => {
     saveGameBest(3);
     vi.spyOn(Math, 'random').mockReturnValue(0);
     render(<App />);
+    const appHeader = screen.getAllByRole('banner')[0];
 
     expect(
       screen.getByRole('heading', { level: 1, name: 'Word Weaver' }),
+    ).toBeVisible();
+    expect(
+      within(appHeader).getByRole('button', { name: 'Instructions' }),
     ).toBeVisible();
     expect(
       screen.getByRole('heading', { level: 2, name: 'Puzzle No. 01' }),
@@ -70,6 +78,12 @@ describe('App', () => {
     expect(
       screen.getByRole('timer', { name: 'Time remaining' }),
     ).toHaveTextContent('0:30');
+    expect(
+      within(appHeader).getByRole('button', { name: 'End game' }),
+    ).toBeVisible();
+    expect(
+      within(appHeader).getByRole('button', { name: 'Instructions' }),
+    ).toHaveClass('max-sm:hidden');
     expect(
       screen.queryByRole('button', { name: 'Start game' }),
     ).not.toBeInTheDocument();
@@ -132,7 +146,7 @@ describe('App', () => {
     await user.click(screen.getByRole('button', { name: 'Shuffle' }));
     expect(getTileLabels()).not.toEqual(beforeShuffle);
 
-    await user.click(screen.getByRole('button', { name: 'End game' }));
+    await user.click(getEndGameButton());
 
     expect(
       screen.getByRole('heading', { name: 'Game complete' }),
@@ -140,6 +154,12 @@ describe('App', () => {
     expect(screen.getByText('New personal best')).toBeVisible();
     expect(screen.getByText('Longest chain')).toBeVisible();
     expect(loadGameBest()).toBe(4);
+    expect(
+      within(appHeader).queryByRole('button', { name: 'End game' }),
+    ).not.toBeInTheDocument();
+    expect(
+      within(appHeader).getByRole('button', { name: 'Instructions' }),
+    ).not.toHaveClass('hidden');
   });
 
   it('adds a word after a button was focused', async () => {
@@ -169,7 +189,7 @@ describe('App', () => {
       screen.getByRole('heading', { name: 'Puzzle No. 01' }),
     ).toBeVisible();
     await user.keyboard(`${THREE_LETTER_WORD}{Enter}`);
-    await user.click(screen.getByRole('button', { name: 'End game' }));
+    await user.click(getEndGameButton());
     expect(screen.getByText('New personal best')).toBeVisible();
     expect(loadGameBest()).toBe(1);
 
@@ -187,7 +207,7 @@ describe('App', () => {
     expect(screen.getByText(/next \+0/)).toBeVisible();
     expect(screen.getByText(/Type or tap letters/)).toBeVisible();
 
-    await user.click(screen.getByRole('button', { name: 'End game' }));
+    await user.click(getEndGameButton());
     expect(
       screen.getByRole('heading', { name: 'Game complete' }),
     ).toBeVisible();
@@ -208,7 +228,7 @@ describe('App', () => {
       screen.queryByRole('button', { name: 'Start game' }),
     ).not.toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: 'End game' }));
+    fireEvent.click(getEndGameButton());
     expect(
       screen.getByRole('heading', { name: 'Game complete' }),
     ).toBeVisible();
@@ -285,7 +305,7 @@ describe('App', () => {
       screen.getByRole('timer', { name: 'Time remaining' }),
     ).toHaveTextContent('0:19');
 
-    fireEvent.click(screen.getByRole('button', { name: 'End game' }));
+    fireEvent.click(getEndGameButton());
 
     const results = screen.getByRole('region', { name: 'Game complete' });
     expect(

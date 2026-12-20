@@ -21,9 +21,9 @@ export function Hud({ bestScore, chain, onEnd, remainingMs, score }: HudProps) {
   return (
     <section
       aria-label="Game status"
-      className="border-rule bg-paper-raised dark:border-rule-dark dark:bg-night-raised mb-6 rounded-sm border px-4 py-4 sm:px-5"
+      className="border-rule bg-paper-raised dark:border-rule-dark dark:bg-night-raised mb-6 rounded-sm border px-3 py-3 sm:px-5 sm:py-4"
     >
-      <dl className="grid grid-cols-2 gap-x-4 gap-y-4 sm:grid-cols-4">
+      <dl className="grid grid-cols-[auto_auto_minmax(0,1fr)] gap-x-3 sm:grid-cols-4 sm:gap-x-4 sm:gap-y-4">
         <div>
           <dt className="text-ink-muted dark:text-cream-muted flex items-center gap-1.5 text-sm">
             <Icon name="clock" className="size-3.5" />
@@ -31,7 +31,7 @@ export function Hud({ bestScore, chain, onEnd, remainingMs, score }: HudProps) {
           </dt>
           <dd
             aria-label="Time remaining"
-            className={`mt-1 font-serif text-3xl leading-none font-semibold tracking-tight tabular-nums sm:text-4xl ${
+            className={`mt-1 font-serif text-2xl leading-none font-semibold tracking-tight tabular-nums sm:text-4xl ${
               finalStretch
                 ? 'text-accent dark:text-accent-bright'
                 : 'text-ink dark:text-cream'
@@ -45,7 +45,7 @@ export function Hud({ bestScore, chain, onEnd, remainingMs, score }: HudProps) {
           <dt className="text-ink-muted dark:text-cream-muted text-sm">
             Score
           </dt>
-          <dd className="mt-1 font-serif text-3xl leading-none font-semibold tracking-tight tabular-nums sm:text-4xl">
+          <dd className="mt-1 font-serif text-2xl leading-none font-semibold tracking-tight tabular-nums sm:text-4xl">
             {score}
           </dd>
         </div>
@@ -53,14 +53,14 @@ export function Hud({ bestScore, chain, onEnd, remainingMs, score }: HudProps) {
           <dt className="text-ink-muted dark:text-cream-muted text-sm">
             Chain
           </dt>
-          <dd className="mt-1 text-base font-semibold">
+          <dd className="mt-1 text-base leading-tight font-semibold sm:leading-normal">
             {chain}{' '}
-            <span className="text-ink-muted dark:text-cream-muted font-normal">
+            <span className="text-ink-muted dark:text-cream-muted text-sm font-normal sm:text-base">
               · next +{nextBonus}
             </span>
           </dd>
         </div>
-        <div>
+        <div className="hidden sm:block">
           <dt className="text-ink-muted dark:text-cream-muted text-sm">Best</dt>
           <dd className="mt-1 font-serif text-3xl leading-none font-semibold tracking-tight tabular-nums sm:text-4xl">
             {bestScore}
@@ -68,7 +68,7 @@ export function Hud({ bestScore, chain, onEnd, remainingMs, score }: HudProps) {
         </div>
       </dl>
 
-      <div className="border-rule dark:border-rule-dark mt-4 flex flex-wrap items-center justify-between gap-2 border-t pt-4">
+      <div className="border-rule dark:border-rule-dark mt-4 hidden items-center justify-between gap-2 border-t pt-4 sm:flex">
         <p className="text-ink-muted dark:text-cream-muted text-sm">
           Valid words add time.
         </p>

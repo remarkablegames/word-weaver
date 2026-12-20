@@ -1,10 +1,12 @@
 import { Button } from 'src/components/Button';
 
 export interface HeaderProps {
+  isRunning: boolean;
+  onEnd: () => void;
   onOpenHelp: () => void;
 }
 
-export function Header({ onOpenHelp }: HeaderProps) {
+export function Header({ isRunning, onEnd, onOpenHelp }: HeaderProps) {
   return (
     <header className="border-rule dark:border-rule-dark border-b">
       <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8">
@@ -24,9 +26,20 @@ export function Header({ onOpenHelp }: HeaderProps) {
             </p>
           </div>
         </div>
-        <Button variant="ghost" onClick={onOpenHelp}>
-          Instructions
-        </Button>
+        <div className="flex shrink-0 items-center gap-2">
+          <Button
+            variant="ghost"
+            onClick={onOpenHelp}
+            className={isRunning ? 'max-sm:hidden' : ''}
+          >
+            Instructions
+          </Button>
+          {isRunning && (
+            <Button variant="ghost" onClick={onEnd} className="sm:hidden">
+              End game
+            </Button>
+          )}
+        </div>
       </div>
     </header>
   );

@@ -43,6 +43,8 @@ export function App() {
 
       <div className="relative">
         <Header
+          isRunning={game.status === 'running'}
+          onEnd={game.end}
           onOpenHelp={() => {
             setHelpOpen(true);
           }}

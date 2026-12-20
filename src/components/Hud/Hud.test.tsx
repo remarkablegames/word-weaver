@@ -22,12 +22,31 @@ describe('Hud', () => {
     expect(timer).toBeVisible();
     expect(timer).toHaveTextContent('0:45');
     expect(timer).toHaveClass('text-ink');
+    expect(timer).toHaveClass('sm:text-4xl');
     expect(screen.getByText(/next \+2/)).toBeVisible();
     expect(screen.getByText('Best')).toBeVisible();
     expect(screen.getByText('9')).toBeVisible();
     expect(screen.getByText('Valid words add time.')).toBeVisible();
 
-    await user.click(screen.getByRole('button', { name: 'End game' }));
+    const stats = timer.closest('dl');
+    expect(stats).toHaveClass(
+      'grid-cols-[auto_auto_minmax(0,1fr)]',
+      'sm:grid-cols-4',
+    );
+    expect(stats).not.toHaveClass('pr-14');
+    expect(screen.getByText('Best').closest('div')).toHaveClass(
+      'hidden',
+      'sm:block',
+    );
+
+    const footer = screen.getByText('Valid words add time.').closest('div');
+    expect(footer).toHaveClass('hidden', 'sm:flex');
+
+    const endButton = screen.getByRole('button', { name: 'End game' });
+    expect(endButton).toBeVisible();
+    expect(endButton.closest('div')).toBe(footer);
+
+    await user.click(endButton);
     expect(onEnd).toHaveBeenCalledTimes(1);
   });
 
