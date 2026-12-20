@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="public/logo.svg" width="100" alt="Word Weaver">
+  <img src="public/cover.jpeg" width="600" alt="Word Weaver">
 </p>
 
 # Word Weaver
