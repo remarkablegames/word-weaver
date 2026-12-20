@@ -1,11 +1,36 @@
 import { act, renderHook } from '@testing-library/react';
 import { DIFFICULTY_LABELS, GAME_DURATION_MS } from 'src/constants';
 import { PUZZLES } from 'src/data/puzzles';
+import {
+  playBackspaceSound,
+  playClearSound,
+  playDuplicateSound,
+  playErrorSound,
+  playFinishSound,
+  playLetterSound,
+  playNewLettersSound,
+  playShuffleSound,
+  playStartSound,
+  playWordSound,
+} from 'src/services/sound';
 import { loadGameBest, saveGameBest } from 'src/services/storage';
 import type { Puzzle } from 'src/types';
 import { pickNewLettersPuzzle } from 'src/utils/puzzles';
 
 import { useGame } from './useGame';
+
+vi.mock('src/services/sound', () => ({
+  playBackspaceSound: vi.fn(),
+  playClearSound: vi.fn(),
+  playDuplicateSound: vi.fn(),
+  playErrorSound: vi.fn(),
+  playFinishSound: vi.fn(),
+  playLetterSound: vi.fn(),
+  playNewLettersSound: vi.fn(),
+  playShuffleSound: vi.fn(),
+  playStartSound: vi.fn(),
+  playWordSound: vi.fn(),
+}));
 
 const FIRST_PUZZLE = PUZZLES[0];
 const SECOND_PUZZLE = PUZZLES[1];
@@ -33,6 +58,7 @@ const SECOND_ROUND_WORD = getAnswer(SECOND_PUZZLE, 3);
 
 describe('useGame', () => {
   beforeEach(() => {
+    vi.clearAllMocks();
     window.localStorage.clear();
     vi.useFakeTimers();
     vi.setSystemTime(new Date('2026-01-01T00:00:00Z'));
@@ -432,5 +458,148 @@ describe('useGame', () => {
     expect(() => {
       vi.advanceTimersByTime(35000);
     }).not.toThrow();
+  });
+
+  it('plays sounds for actions, mistakes, words, and finish results', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    const { result } = renderHook(() => useGame());
+
+    act(() => {
+      result.current.addLetter(FIRST_LETTER);
+      result.current.backspace();
+      result.current.clear();
+      result.current.shuffle();
+      result.current.newLetters();
+      result.current.submit();
+      result.current.end();
+    });
+    expect(playStartSound).not.toHaveBeenCalled();
+    expect(playLetterSound).not.toHaveBeenCalled();
+    expect(playErrorSound).not.toHaveBeenCalled();
+    expect(playBackspaceSound).not.toHaveBeenCalled();
+    expect(playClearSound).not.toHaveBeenCalled();
+    expect(playShuffleSound).not.toHaveBeenCalled();
+    expect(playNewLettersSound).not.toHaveBeenCalled();
+    expect(playWordSound).not.toHaveBeenCalled();
+    expect(playDuplicateSound).not.toHaveBeenCalled();
+    expect(playFinishSound).not.toHaveBeenCalled();
+
+    act(() => {
+      result.current.start();
+    });
+    expect(playStartSound).toHaveBeenCalledTimes(1);
+
+    act(() => {
+      result.current.backspace();
+      result.current.clear();
+      result.current.submit();
+    });
+    expect(playBackspaceSound).not.toHaveBeenCalled();
+    expect(playClearSound).not.toHaveBeenCalled();
+    expect(playErrorSound).not.toHaveBeenCalled();
+    expect(playWordSound).not.toHaveBeenCalled();
+
+    act(() => {
+      result.current.addLetter('z');
+    });
+    expect(playErrorSound).toHaveBeenCalledTimes(1);
+    expect(playLetterSound).not.toHaveBeenCalled();
+
+    act(() => {
+      result.current.addLetter(FIRST_LETTER);
+    });
+    act(() => {
+      result.current.addLetter(FIRST_LETTER);
+    });
+    expect(playLetterSound).toHaveBeenLastCalledWith(0);
+    expect(playErrorSound).toHaveBeenCalledTimes(2);
+
+    act(() => {
+      result.current.backspace();
+    });
+    expect(playBackspaceSound).toHaveBeenCalledTimes(1);
+
+    act(() => {
+      result.current.addLetter(FIRST_LETTER);
+    });
+    act(() => {
+      result.current.clear();
+    });
+    expect(playClearSound).toHaveBeenCalledTimes(1);
+
+    act(() => {
+      result.current.addLetter(FIRST_LETTER);
+    });
+    act(() => {
+      result.current.submit();
+    });
+    expect(playErrorSound).toHaveBeenCalledTimes(3);
+    act(() => {
+      result.current.clear();
+    });
+
+    act(() => {
+      typeWord(result.current, 'aer');
+    });
+    act(() => {
+      result.current.submit();
+    });
+    expect(playErrorSound).toHaveBeenCalledTimes(4);
+    expect(playWordSound).not.toHaveBeenCalled();
+    act(() => {
+      result.current.clear();
+    });
+
+    act(() => {
+      result.current.shuffle();
+    });
+    expect(playShuffleSound).toHaveBeenCalledTimes(1);
+
+    act(() => {
+      typeWord(result.current, THREE_LETTER_WORD);
+    });
+    act(() => {
+      result.current.submit();
+    });
+    expect(playWordSound).toHaveBeenLastCalledWith(
+      THREE_LETTER_WORD.length,
+      false,
+    );
+
+    act(() => {
+      typeWord(result.current, THREE_LETTER_WORD);
+    });
+    act(() => {
+      result.current.submit();
+    });
+    expect(playDuplicateSound).toHaveBeenCalledTimes(1);
+
+    act(() => {
+      typeWord(result.current, 'trample');
+    });
+    act(() => {
+      result.current.submit();
+    });
+    expect(playWordSound).toHaveBeenLastCalledWith(7, true);
+
+    act(() => {
+      result.current.newLetters();
+    });
+    expect(playNewLettersSound).toHaveBeenCalledTimes(1);
+
+    act(() => {
+      result.current.end();
+    });
+    expect(playFinishSound).toHaveBeenLastCalledWith(true);
+
+    act(() => {
+      result.current.start();
+    });
+    expect(playStartSound).toHaveBeenCalledTimes(2);
+
+    act(() => {
+      result.current.end();
+    });
+    expect(playFinishSound).toHaveBeenLastCalledWith(false);
   });
 });

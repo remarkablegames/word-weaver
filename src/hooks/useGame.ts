@@ -3,9 +3,22 @@ import { DIFFICULTY_LABELS, GAME_DURATION_MS } from 'src/constants';
 import { PUZZLES } from 'src/data/puzzles';
 import type { GameAction, GameState } from 'src/reducers/game';
 import { createGameState, gameReducer } from 'src/reducers/game';
+import {
+  playBackspaceSound,
+  playClearSound,
+  playDuplicateSound,
+  playErrorSound,
+  playFinishSound,
+  playLetterSound,
+  playNewLettersSound,
+  playShuffleSound,
+  playStartSound,
+  playWordSound,
+} from 'src/services/sound';
 import { loadGameBest, saveGameBest } from 'src/services/storage';
 import type { Puzzle } from 'src/types';
 import { getDifficultyForElapsedMs } from 'src/utils/game';
+import { addLetterToInput, classifyGuess } from 'src/utils/gameplay';
 import { pickNewLettersPuzzle, pickRandomPuzzle } from 'src/utils/puzzles';
 
 const TICK_INTERVAL_MS = 100;
@@ -57,6 +70,7 @@ export function useGame() {
   const appliedTimeAdjustmentRef = useRef(0);
   const usedPuzzleIdsRef = useRef<number[]>([]);
   const startedAtRef = useRef(0);
+  const previousStatusRef = useRef(gameState.game.status);
 
   const { bestScore, game: state } = gameState;
   const puzzle = PUZZLES[state.puzzleId - 1];
@@ -65,6 +79,15 @@ export function useGame() {
   useEffect(() => {
     saveGameBest(bestScore);
   }, [bestScore]);
+
+  useEffect(() => {
+    const previousStatus = previousStatusRef.current;
+    previousStatusRef.current = state.status;
+
+    if (previousStatus === 'running' && state.status === 'finished') {
+      playFinishSound(state.isNewBest);
+    }
+  }, [state.isNewBest, state.status]);
 
   useEffect(() => {
     if (state.status !== 'running') {
@@ -145,6 +168,7 @@ export function useGame() {
     startedAtRef.current = Date.now();
     timerRef.current.remaining = GAME_DURATION_MS;
     setRemainingMs(GAME_DURATION_MS);
+    playStartSound();
     dispatch({ type: 'start', puzzle: nextPuzzle, bestScore });
   };
 
@@ -153,18 +177,40 @@ export function useGame() {
   };
 
   const addLetter = (letter: string) => {
+    if (state.status === 'running') {
+      const result = addLetterToInput(state.input, letter, puzzle);
+
+      if (result.ok) {
+        playLetterSound(state.input.length);
+      } else {
+        playErrorSound();
+      }
+    }
+
     dispatch({ type: 'letter', letter, puzzle });
   };
 
   const backspace = () => {
+    if (state.status === 'running' && state.input !== '') {
+      playBackspaceSound();
+    }
+
     dispatch({ type: 'backspace' });
   };
 
   const clear = () => {
+    if (state.status === 'running' && state.input !== '') {
+      playClearSound();
+    }
+
     dispatch({ type: 'clear' });
   };
 
   const shuffle = () => {
+    if (state.status === 'running') {
+      playShuffleSound();
+    }
+
     dispatch({ type: 'shuffle' });
   };
 
@@ -184,6 +230,7 @@ export function useGame() {
       usedPuzzleIdsRef.current,
     );
     usedPuzzleIdsRef.current.push(nextPuzzle.id);
+    playNewLettersSound();
     dispatch({
       type: 'newLetters',
       puzzle: nextPuzzle,
@@ -191,6 +238,20 @@ export function useGame() {
   };
 
   const submit = () => {
+    if (state.status === 'running' && state.input !== '') {
+      const classification = classifyGuess(state.input, puzzle);
+
+      if (classification.status === 'valid') {
+        if (Object.hasOwn(state.discoveries, classification.word)) {
+          playDuplicateSound();
+        } else {
+          playWordSound(classification.word.length, classification.isPangram);
+        }
+      } else {
+        playErrorSound();
+      }
+    }
+
     dispatch({ type: 'submit', puzzle });
   };
 
