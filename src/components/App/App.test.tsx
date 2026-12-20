@@ -195,6 +195,48 @@ describe('App', () => {
     expect(loadGameBest()).toBe(1);
   });
 
+  it('starts with Space and retries with Enter from the page', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    render(<App />);
+
+    fireEvent.keyDown(window, { key: ' ' });
+
+    expect(
+      screen.getByRole('timer', { name: 'Time remaining' }),
+    ).toHaveTextContent('0:30');
+    expect(
+      screen.queryByRole('button', { name: 'Start game' }),
+    ).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'End game' }));
+    expect(
+      screen.getByRole('heading', { name: 'Game complete' }),
+    ).toBeVisible();
+
+    fireEvent.keyDown(window, { key: 'Enter' });
+
+    expect(
+      screen.getByRole('heading', {
+        name: `Puzzle No. ${String(SECOND_PUZZLE.id).padStart(2, '0')}`,
+      }),
+    ).toBeVisible();
+    expect(
+      screen.getByRole('timer', { name: 'Time remaining' }),
+    ).toHaveTextContent('0:30');
+  });
+
+  it('does not start with Space while help is open', () => {
+    render(<App />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Instructions' }));
+    expect(screen.getByRole('dialog', { name: 'Instructions' })).toBeVisible();
+
+    fireEvent.keyDown(window, { key: ' ' });
+
+    expect(screen.getByRole('button', { name: 'Start game' })).toBeVisible();
+    expect(screen.queryByRole('timer')).not.toBeInTheDocument();
+  });
+
   it('trades time for new letters while keeping score and chain', () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date('2026-01-01T00:00:00Z'));

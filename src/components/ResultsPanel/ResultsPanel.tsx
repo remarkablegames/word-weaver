@@ -67,11 +67,14 @@ export function ResultsPanel({
         </div>
       </dl>
 
-      <div className="mt-6">
+      <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-2">
         <Button variant="primary" onClick={onTryAgain}>
           Try again
           <Icon name="play" />
         </Button>
+        <p className="text-ink-muted dark:text-cream-muted text-sm">
+          or press Space / Enter
+        </p>
       </div>
 
       <p className="text-ink-muted dark:text-cream-muted mt-4 text-sm leading-relaxed">

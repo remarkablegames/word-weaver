@@ -33,6 +33,8 @@ describe('ResultsPanel', () => {
       ),
     ).toBeVisible();
 
+    expect(screen.getByText('or press Space / Enter')).toBeVisible();
+
     await user.click(screen.getByRole('button', { name: 'Try again' }));
     expect(onTryAgain).toHaveBeenCalledTimes(1);
   });

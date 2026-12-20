@@ -65,7 +65,8 @@ export function HowToPlayDialog({ onClose }: HowToPlayDialogProps) {
             Type letters, press Enter to add a word, Backspace to undo a letter,
             and Escape to clear your input. Press Space for new letters when the
             page, not a control, has focus. Tiles and controls work from the
-            keyboard too.
+            keyboard too. On the start or results screen, press Space or Enter
+            to start or try again.
           </p>
         </div>
 

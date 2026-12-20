@@ -48,10 +48,15 @@ export function StartPanel({ bestScore, onStart }: StartPanelProps) {
         </div>
       </dl>
 
-      <Button variant="primary" onClick={onStart} className="mt-6 sm:w-auto">
-        Start game
-        <Icon name="play" />
-      </Button>
+      <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-2">
+        <Button variant="primary" onClick={onStart} className="sm:w-auto">
+          Start game
+          <Icon name="play" />
+        </Button>
+        <p className="text-ink-muted dark:text-cream-muted text-sm">
+          or press Space / Enter
+        </p>
+      </div>
     </section>
   );
 }

@@ -9,6 +9,7 @@ import { WordBuilder } from 'src/components/WordBuilder';
 import { WordLedger } from 'src/components/WordLedger';
 import { useGame } from 'src/hooks/useGame';
 import { useGameKeyboard } from 'src/hooks/useGameKeyboard';
+import { useStartKeyboard } from 'src/hooks/useStartKeyboard';
 import { getGameAnnouncement } from 'src/utils/game';
 import { getLedgerEntries } from 'src/utils/gameplay';
 
@@ -23,6 +24,11 @@ export function App() {
     onLetter: game.addLetter,
     onNewLetters: game.newLetters,
     onSubmit: game.submit,
+  });
+
+  useStartKeyboard({
+    disabled: helpOpen || game.status === 'running',
+    onStart: game.start,
   });
 
   const ledgerEntries = getLedgerEntries(game.puzzle, game.discoveries);
