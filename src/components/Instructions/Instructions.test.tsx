@@ -1,13 +1,13 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
-import { HowToPlayDialog } from './HowToPlayDialog';
+import { Instructions } from './Instructions';
 
-describe('HowToPlayDialog', () => {
+describe('Instructions', () => {
   it('shows the game rules and closes with the confirmation button', async () => {
     const user = userEvent.setup();
     const onClose = vi.fn();
-    render(<HowToPlayDialog onClose={onClose} />);
+    render(<Instructions onClose={onClose} />);
 
     expect(screen.getByRole('dialog', { name: 'Instructions' })).toBeVisible();
     expect(screen.getByText(/before the clock runs out/)).toBeVisible();

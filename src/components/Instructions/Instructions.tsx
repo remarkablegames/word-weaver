@@ -1,11 +1,11 @@
 import { Button } from 'src/components/Button';
 import { Dialog } from 'src/components/Dialog';
 
-export interface HowToPlayDialogProps {
+export interface InstructionsProps {
   onClose: () => void;
 }
 
-export function HowToPlayDialog({ onClose }: HowToPlayDialogProps) {
+export function Instructions({ onClose }: InstructionsProps) {
   return (
     <Dialog onClose={onClose} title="Instructions">
       <div className="space-y-5 text-base leading-relaxed">

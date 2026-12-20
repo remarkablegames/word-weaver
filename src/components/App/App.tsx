@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Header } from 'src/components/Header';
-import { HowToPlayDialog } from 'src/components/HowToPlayDialog';
 import { Hud } from 'src/components/Hud';
+import { Instructions } from 'src/components/Instructions';
 import { PuzzleHeader } from 'src/components/PuzzleHeader';
 import { ResultsPanel } from 'src/components/ResultsPanel';
 import { StartPanel } from 'src/components/StartPanel';
@@ -110,7 +110,7 @@ export function App() {
       </p>
 
       {helpOpen && (
-        <HowToPlayDialog
+        <Instructions
           onClose={() => {
             setHelpOpen(false);
           }}
