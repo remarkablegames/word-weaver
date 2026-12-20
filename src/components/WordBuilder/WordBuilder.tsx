@@ -1,6 +1,7 @@
 import { Button } from 'src/components/Button';
 import { Icon } from 'src/components/Icon';
 import { NEW_LETTERS_PENALTY_MS } from 'src/constants';
+import { playHoverSound } from 'src/services/sound';
 import type { Message, MessageTone } from 'src/types';
 
 export interface WordBuilderProps {
@@ -111,6 +112,11 @@ export function WordBuilder({
               key={letter}
               onClick={() => {
                 onLetter(letter);
+              }}
+              onPointerEnter={(event) => {
+                if (!used && event.pointerType !== 'touch') {
+                  playHoverSound();
+                }
               }}
               type="button"
             >

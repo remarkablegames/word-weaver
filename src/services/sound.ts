@@ -6,6 +6,7 @@ import {
   configure,
   deselect,
   error,
+  hover,
   open,
   reaction,
   remove,
@@ -15,6 +16,10 @@ import {
 
 configure({ volume: 0.6 });
 
+export function playHoverSound() {
+  hover({ volume: 0.35 });
+}
+
 export function playStartSound() {
   open({ pitch: 1.1, volume: 0.8 });
 }
@@ -22,7 +27,7 @@ export function playStartSound() {
 export function playLetterSound(letterCount: number) {
   type({
     pitch: (100 + Math.min(letterCount, 6) * 3) / 100,
-    volume: 0.55,
+    volume: 0.65,
   });
 }
 

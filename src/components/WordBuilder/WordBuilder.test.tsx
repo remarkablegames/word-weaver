@@ -1,7 +1,12 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { playHoverSound } from 'src/services/sound';
 
 import { WordBuilder } from './WordBuilder';
+
+vi.mock('src/services/sound', () => ({
+  playHoverSound: vi.fn(),
+}));
 
 const BASE_PROPS = {
   letterOrder: 'cdeklow',
@@ -110,5 +115,20 @@ describe('WordBuilder', () => {
       />,
     );
     expect(screen.getByRole('status')).toHaveTextContent('Already found.');
+  });
+
+  it('plays a hover sound for unused tiles but not used tiles or touch', () => {
+    render(<WordBuilder {...BASE_PROPS} input="c" />);
+    const usedTile = screen.getByRole('button', { name: 'C, already used' });
+    const unusedTile = screen.getByRole('button', { name: 'Add letter D' });
+
+    fireEvent.pointerEnter(usedTile, { pointerType: 'mouse' });
+    expect(playHoverSound).not.toHaveBeenCalled();
+
+    fireEvent.pointerEnter(unusedTile, { pointerType: 'mouse' });
+    expect(playHoverSound).toHaveBeenCalledTimes(1);
+
+    fireEvent.pointerEnter(unusedTile, { pointerType: 'touch' });
+    expect(playHoverSound).toHaveBeenCalledTimes(1);
   });
 });

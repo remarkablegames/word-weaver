@@ -1,9 +1,18 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { playHoverSound } from 'src/services/sound';
 
 import { Button } from './Button';
 
+vi.mock('src/services/sound', () => ({
+  playHoverSound: vi.fn(),
+}));
+
 describe('Button', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
   it('renders primary variant with text and icon', async () => {
     const user = userEvent.setup();
     const onClick = vi.fn();
@@ -57,5 +66,28 @@ describe('Button', () => {
       'type',
       'button',
     );
+  });
+
+  it('plays a hover sound for pointer hover and keeps custom handlers', () => {
+    const onPointerEnter = vi.fn();
+    render(<Button onPointerEnter={onPointerEnter}>Save</Button>);
+    const button = screen.getByRole('button', { name: 'Save' });
+
+    fireEvent.pointerEnter(button, { pointerType: 'mouse' });
+    expect(playHoverSound).toHaveBeenCalledTimes(1);
+    expect(onPointerEnter).toHaveBeenCalledTimes(1);
+
+    fireEvent.pointerEnter(button, { pointerType: 'touch' });
+    expect(playHoverSound).toHaveBeenCalledTimes(1);
+    expect(onPointerEnter).toHaveBeenCalledTimes(2);
+  });
+
+  it('does not play a hover sound for disabled buttons', () => {
+    render(<Button disabled>Disabled</Button>);
+    fireEvent.pointerEnter(screen.getByRole('button', { name: 'Disabled' }), {
+      pointerType: 'mouse',
+    });
+
+    expect(playHoverSound).not.toHaveBeenCalled();
   });
 });

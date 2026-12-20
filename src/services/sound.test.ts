@@ -5,6 +5,7 @@ import {
   configure,
   deselect,
   error,
+  hover,
   open,
   reaction,
   remove,
@@ -18,6 +19,7 @@ import {
   playDuplicateSound,
   playErrorSound,
   playFinishSound,
+  playHoverSound,
   playLetterSound,
   playNewLettersSound,
   playShuffleSound,
@@ -32,6 +34,7 @@ vi.mock('websfx', () => ({
   configure: vi.fn(),
   deselect: vi.fn(),
   error: vi.fn(),
+  hover: vi.fn(),
   open: vi.fn(),
   reaction: vi.fn(),
   remove: vi.fn(),
@@ -47,11 +50,14 @@ describe('sound', () => {
   });
 
   it('plays tuned sounds for input and round controls', () => {
+    playHoverSound();
+    expect(hover).toHaveBeenCalledWith({ volume: 0.35 });
+
     playStartSound();
     expect(open).toHaveBeenCalledWith({ pitch: 1.1, volume: 0.8 });
 
     playLetterSound(2);
-    expect(type).toHaveBeenCalledWith({ pitch: 1.06, volume: 0.55 });
+    expect(type).toHaveBeenCalledWith({ pitch: 1.06, volume: 0.65 });
 
     playErrorSound();
     expect(error).toHaveBeenCalledWith({ volume: 0.4 });
