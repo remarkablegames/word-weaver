@@ -31,9 +31,15 @@ Or download for desktop:
 - **Score:** your highest score is saved locally.
 - **Controls:** type letters, press <kbd>Enter</kbd> to add a word, <kbd>Backspace</kbd> to remove the last letter, <kbd>Escape</kbd> to clear your input, <kbd>Shift</kbd> to shuffle the tiles, and <kbd>Space</kbd> for new letters. On the start or results screen, press <kbd>Space</kbd> or <kbd>Enter</kbd> to start or try again.
 
-## Word Data
+## Credits
 
-The 60 precomputed letter sets are generated from the [ENABLE1](https://raw.githubusercontent.com/dolph/dictionary/master/enable1.txt) word list. Only isogram words of 3–7 letters are included, blocked words (slurs, profanity, and explicit terms) are excluded, and `S` is omitted to ensure the set doesn't become too easy. The 20 sets per difficulty are ranked by approachable common words, preferring familiar short words for the easy tier.
+### Words
+
+The 60 precomputed letter sets are generated from the [ENABLE1](https://github.com/dolph/dictionary/blob/master/enable1.txt) word list. Only isogram words of 3–7 letters are included, blocked words (slurs, profanity, and explicit terms) are excluded, and `S` is omitted to ensure the set doesn't become too easy. The 20 sets per difficulty are ranked by approachable common words, preferring familiar short words for the easy tier.
+
+### Sounds
+
+- [websfx](https://github.com/remarkablemark/websfx)
 
 ## Prerequisites
 
