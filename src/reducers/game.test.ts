@@ -300,7 +300,7 @@ describe('gameReducer', () => {
       inputError: false,
       message: {
         tone: 'info',
-        text: 'Fresh letters — −3s.',
+        text: 'Fresh letters: −3s.',
       },
     });
     expect(swapped.letterOrder).toBe(getInitialLetterOrder(NEXT_PUZZLE));

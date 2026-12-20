@@ -293,7 +293,7 @@ describe('App', () => {
     expect(
       screen.getByRole('timer', { name: 'Time remaining' }),
     ).toHaveTextContent('0:20');
-    expect(screen.getByText('Fresh letters — −3s.')).toBeVisible();
+    expect(screen.getByText('Fresh letters: −3s.')).toBeVisible();
     expect(screen.getByText('0 words')).toBeVisible();
     expect(screen.getByText('Words you find are stored here.')).toBeVisible();
     expect(screen.getByText(/next \+1/)).toBeVisible();

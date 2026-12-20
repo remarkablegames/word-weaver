@@ -172,7 +172,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         ...withMessage(
           state,
           'info',
-          `Fresh letters — −${String(NEW_LETTERS_PENALTY_MS / 1000)}s.`,
+          `Fresh letters: −${String(NEW_LETTERS_PENALTY_MS / 1000)}s.`,
         ),
         puzzleId: action.puzzle.id,
         discoveries: {},

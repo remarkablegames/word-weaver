@@ -265,7 +265,7 @@ describe('useGame', () => {
     expect(result.current.timeAdjustmentMs).toBe(0);
     expect(result.current.discoveries).toEqual({});
     expect(result.current.input).toBe('');
-    expect(result.current.message?.text).toBe('Fresh letters — −3s.');
+    expect(result.current.message?.text).toBe('Fresh letters: −3s.');
 
     act(() => {
       vi.advanceTimersByTime(1000);
