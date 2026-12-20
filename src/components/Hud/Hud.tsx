@@ -29,6 +29,7 @@ export function Hud({ bestScore, chain, onEnd, remainingMs, score }: HudProps) {
             <Icon name="clock" className="size-3.5" />
             Time
           </dt>
+
           <dd
             aria-label="Time remaining"
             className={`mt-1 font-serif text-2xl leading-none font-semibold tracking-tight tabular-nums sm:text-4xl ${
@@ -41,6 +42,7 @@ export function Hud({ bestScore, chain, onEnd, remainingMs, score }: HudProps) {
             {formatClock(remainingMs)}
           </dd>
         </div>
+
         <div>
           <dt className="text-ink-muted dark:text-cream-muted text-sm">
             Score
@@ -49,10 +51,12 @@ export function Hud({ bestScore, chain, onEnd, remainingMs, score }: HudProps) {
             {score}
           </dd>
         </div>
+
         <div>
           <dt className="text-ink-muted dark:text-cream-muted text-sm">
             Chain
           </dt>
+
           <dd className="mt-1 text-base leading-tight font-semibold sm:leading-normal">
             {chain}{' '}
             <span className="text-ink-muted dark:text-cream-muted text-sm font-normal sm:text-base">
@@ -60,8 +64,10 @@ export function Hud({ bestScore, chain, onEnd, remainingMs, score }: HudProps) {
             </span>
           </dd>
         </div>
+
         <div className="hidden sm:block">
           <dt className="text-ink-muted dark:text-cream-muted text-sm">Best</dt>
+
           <dd className="mt-1 font-serif text-3xl leading-none font-semibold tracking-tight tabular-nums sm:text-4xl">
             {bestScore}
           </dd>
@@ -72,6 +78,7 @@ export function Hud({ bestScore, chain, onEnd, remainingMs, score }: HudProps) {
         <p className="text-ink-muted dark:text-cream-muted text-sm">
           Valid words add time.
         </p>
+
         <Button variant="ghost" onClick={onEnd}>
           <Icon name="stop" />
           End game

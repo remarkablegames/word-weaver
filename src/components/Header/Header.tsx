@@ -1,4 +1,5 @@
 import { Button } from 'src/components/Button';
+import { Icon } from 'src/components/Icon';
 
 export interface HeaderProps {
   isRunning: boolean;
@@ -36,6 +37,7 @@ export function Header({ isRunning, onEnd, onOpenHelp }: HeaderProps) {
           </Button>
           {isRunning && (
             <Button variant="ghost" onClick={onEnd} className="sm:hidden">
+              <Icon name="stop" />
               End game
             </Button>
           )}
