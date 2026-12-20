@@ -10,7 +10,7 @@ export function PuzzleHeader({
   wordCount,
 }: PuzzleHeaderProps) {
   return (
-    <header className="border-ink dark:border-cream mb-6 flex flex-wrap items-end justify-between gap-4 border-b-2 pb-4">
+    <header className="border-ink dark:border-cream mb-6 hidden flex-wrap items-end justify-between gap-4 border-b-2 pb-4 sm:flex">
       <div>
         <p className="text-accent dark:text-accent-bright flex items-center gap-2 text-sm font-semibold tracking-[0.18em] uppercase">
           <span
