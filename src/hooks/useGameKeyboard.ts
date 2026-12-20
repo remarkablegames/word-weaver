@@ -6,6 +6,7 @@ export interface GameKeyboardOptions {
   onBackspace: () => void;
   onClear: () => void;
   onNewLetters: () => void;
+  onShuffle: () => void;
   onSubmit: () => void;
 }
 
@@ -50,6 +51,7 @@ export function useGameKeyboard({
   onClear,
   onLetter,
   onNewLetters,
+  onShuffle,
   onSubmit,
 }: GameKeyboardOptions) {
   useEffect(() => {
@@ -71,6 +73,14 @@ export function useGameKeyboard({
       const { target } = event;
 
       if (isEditableTarget(target)) {
+        return;
+      }
+
+      if (event.key === 'Shift') {
+        if (!event.repeat) {
+          onShuffle();
+        }
+
         return;
       }
 
@@ -135,5 +145,13 @@ export function useGameKeyboard({
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [disabled, onBackspace, onClear, onLetter, onNewLetters, onSubmit]);
+  }, [
+    disabled,
+    onBackspace,
+    onClear,
+    onLetter,
+    onNewLetters,
+    onShuffle,
+    onSubmit,
+  ]);
 }

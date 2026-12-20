@@ -18,6 +18,7 @@ describe('Instructions', () => {
     expect(screen.getByText(/costs 3 seconds/)).toBeVisible();
     expect(screen.getByText(/start or try again/)).toBeVisible();
     expect(screen.getByText('Keyboard')).toBeVisible();
+    expect(screen.getByText('Shift')).toBeVisible();
 
     await user.click(screen.getByRole('button', { name: 'Got it' }));
     expect(onClose).toHaveBeenCalledTimes(1);

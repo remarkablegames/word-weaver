@@ -65,6 +65,7 @@ export function Instructions({ onClose }: InstructionsProps) {
             Type letters, press <strong>Enter</strong> to add a word,{' '}
             <strong>Backspace</strong> to undo a letter, and{' '}
             <strong>Escape</strong> to clear your input. Press{' '}
+            <strong>Shift</strong> to shuffle the tiles. Press{' '}
             <strong>Space</strong> for new letters when the page, not a control,
             has focus. Tiles and controls work from the keyboard too. On the
             start or results screen, press <strong>Space</strong> or{' '}

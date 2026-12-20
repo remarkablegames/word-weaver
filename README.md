@@ -29,7 +29,7 @@ Or download for desktop:
 - **New letters:** click `New letters` or press <kbd>Space</kbd> when the page has focus to swap all seven letters for a random puzzle from the current difficulty tier for a 3-second penalty. Score, chain, and word count carry over.
 - **Build words:** type letters or tap the letter tiles. Each tile can be used once per word. Words must be at least three letters long.
 - **Score:** your highest score is saved locally.
-- **Controls:** type letters, press <kbd>Enter</kbd> to add a word, <kbd>Backspace</kbd> to remove the last letter, <kbd>Escape</kbd> to clear your input, and <kbd>Space</kbd> for new letters. On the start or results screen, press <kbd>Space</kbd> or <kbd>Enter</kbd> to start or try again.
+- **Controls:** type letters, press <kbd>Enter</kbd> to add a word, <kbd>Backspace</kbd> to remove the last letter, <kbd>Escape</kbd> to clear your input, <kbd>Shift</kbd> to shuffle the tiles, and <kbd>Space</kbd> for new letters. On the start or results screen, press <kbd>Space</kbd> or <kbd>Enter</kbd> to start or try again.
 
 ## Word Data
 

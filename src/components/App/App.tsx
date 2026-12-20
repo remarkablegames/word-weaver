@@ -23,6 +23,7 @@ export function App() {
     onClear: game.clear,
     onLetter: game.addLetter,
     onNewLetters: game.newLetters,
+    onShuffle: game.shuffle,
     onSubmit: game.submit,
   });
 

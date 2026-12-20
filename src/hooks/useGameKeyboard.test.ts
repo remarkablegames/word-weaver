@@ -19,6 +19,7 @@ describe('useGameKeyboard', () => {
     onBackspace: vi.fn(),
     onClear: vi.fn(),
     onNewLetters: vi.fn(),
+    onShuffle: vi.fn(),
     onSubmit: vi.fn(),
   };
 
@@ -57,6 +58,24 @@ describe('useGameKeyboard', () => {
     const escapeEvent = dispatchKey({ key: 'Escape' });
     expect(escapeEvent.defaultPrevented).toBe(true);
     expect(handlers.onClear).toHaveBeenCalledTimes(1);
+  });
+
+  it('uses Shift to shuffle without repeating or firing from editable targets', () => {
+    renderHook(() => {
+      useGameKeyboard({ ...handlers });
+    });
+
+    const shiftEvent = dispatchKey({ key: 'Shift' });
+    expect(shiftEvent.defaultPrevented).toBe(false);
+    expect(handlers.onShuffle).toHaveBeenCalledTimes(1);
+
+    dispatchKey({ key: 'Shift', repeat: true });
+    expect(handlers.onShuffle).toHaveBeenCalledTimes(1);
+
+    const input = document.createElement('input');
+    document.body.append(input);
+    dispatchKey({ key: 'Shift' }, input);
+    expect(handlers.onShuffle).toHaveBeenCalledTimes(1);
   });
 
   it('uses Space for new letters only when focus is not on a control', () => {
