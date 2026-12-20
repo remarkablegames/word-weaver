@@ -23,7 +23,7 @@ export function Hud({ bestScore, chain, onEnd, remainingMs, score }: HudProps) {
       aria-label="Game status"
       className="border-rule bg-paper-raised dark:border-rule-dark dark:bg-night-raised mb-6 rounded-sm border px-3 py-3 sm:px-5 sm:py-4"
     >
-      <dl className="grid grid-cols-[1fr_1fr_1fr] gap-x-3 sm:grid-cols-4 sm:gap-x-4 sm:gap-y-4">
+      <dl className="grid grid-cols-[1fr_1fr_1fr] gap-x-3 sm:grid-cols-2 sm:grid-rows-2 sm:gap-x-4 sm:gap-y-4">
         <div>
           <dt className="text-ink-muted dark:text-cream-muted flex items-center gap-1.5 text-sm">
             <Icon name="clock" className="size-3.5" />
