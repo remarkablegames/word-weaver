@@ -12,6 +12,8 @@
 
 Play in your browser:
 
+- [Wavedash](https://wavedash.com/games/word-weaver)
+- [itch.io](https://remarkablegames.itch.io/word-weaver)
 - [remarkablegames](https://remarkablegames.org/word-weaver/)
 
 Or download for desktop:
