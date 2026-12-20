@@ -8,18 +8,17 @@ export interface InstructionsProps {
 export function Instructions({ onClose }: InstructionsProps) {
   return (
     <Dialog onClose={onClose} title="Instructions">
-      <div className="space-y-5 text-base leading-relaxed">
+      <div className="space-y-5 text-lg leading-relaxed">
         <p>
           Find as many words as you can from 7 letters before the clock runs
-          out. Each tile can be used once per word, and words need at least 3
-          letters.
+          out. Each tile can be used once per word, and words need 3+ letters.
         </p>
 
         <div>
-          <h3 className="text-accent dark:text-accent-bright text-sm font-semibold tracking-[0.14em] uppercase">
+          <h3 className="text-accent dark:text-accent-bright text-base font-semibold tracking-[0.14em] uppercase">
             Scoring
           </h3>
-          <ul className="text-ink-muted dark:text-cream-muted mt-2 list-disc space-y-1 pl-5 text-sm leading-relaxed">
+          <ul className="text-ink-muted dark:text-cream-muted mt-2 list-disc space-y-1 pl-5 text-base leading-relaxed">
             <li>
               A three-letter word is worth 1 point; each extra letter adds 1.
             </li>
@@ -32,41 +31,44 @@ export function Instructions({ onClose }: InstructionsProps) {
         </div>
 
         <div>
-          <h3 className="text-accent dark:text-accent-bright text-sm font-semibold tracking-[0.14em] uppercase">
+          <h3 className="text-accent dark:text-accent-bright text-base font-semibold tracking-[0.14em] uppercase">
             Time
           </h3>
-          <p className="text-ink-muted dark:text-cream-muted mt-1.5 text-sm leading-relaxed">
+          <p className="text-ink-muted dark:text-cream-muted mt-1.5 text-base leading-relaxed">
             Every game starts with 30 seconds. Each valid word adds 3 seconds,
             plus 1 second for every letter beyond three. A pangram adds another
-            2 seconds. There is no pause, so the clock keeps running if you
+            2 seconds. There's no pause, so the clock keeps running if you
             switch tabs or open this guide.
           </p>
         </div>
 
         <div>
-          <h3 className="text-accent dark:text-accent-bright text-sm font-semibold tracking-[0.14em] uppercase">
+          <h3 className="text-accent dark:text-accent-bright text-base font-semibold tracking-[0.14em] uppercase">
             New letters
           </h3>
-          <p className="text-ink-muted dark:text-cream-muted mt-1.5 text-sm leading-relaxed">
+          <p className="text-ink-muted dark:text-cream-muted mt-1.5 text-base leading-relaxed">
             Stuck? New letters swaps all seven tiles for another puzzle from the
             tier for your elapsed play time and costs 3 seconds. Difficulty
-            ramps as you play: Easy for the first 30 seconds, Normal for the
-            next 30, then Hard. Your score, chain, and word count carry over.
-            Click New letters or press Space when the page has focus. Your best
+            ramps as you play: <em>Easy</em> for the first 30 seconds,{' '}
+            <em>Normal</em> for the next 30, then <em>Hard</em>. Your score,
+            chain, and word count carry over. Click <strong>New letters</strong>{' '}
+            or press <strong>Space</strong> when the page has focus. Your best
             score is saved locally.
           </p>
         </div>
 
         <div>
-          <h3 className="text-accent dark:text-accent-bright text-sm font-semibold tracking-[0.14em] uppercase">
+          <h3 className="text-accent dark:text-accent-bright text-base font-semibold tracking-[0.14em] uppercase">
             Keyboard
           </h3>
-          <p className="text-ink-muted dark:text-cream-muted mt-1.5 text-sm leading-relaxed">
-            Type letters, press Enter to add a word, Backspace to undo a letter,
-            and Escape to clear your input. Press Space for new letters when the
-            page, not a control, has focus. Tiles and controls work from the
-            keyboard too. On the start or results screen, press Space or Enter
-            to start or try again.
+          <p className="text-ink-muted dark:text-cream-muted mt-1.5 text-base leading-relaxed">
+            Type letters, press <strong>Enter</strong> to add a word,{' '}
+            <strong>Backspace</strong> to undo a letter, and{' '}
+            <strong>Escape</strong> to clear your input. Press{' '}
+            <strong>Space</strong> for new letters when the page, not a control,
+            has focus. Tiles and controls work from the keyboard too. On the
+            start or results screen, press <strong>Space</strong> or{' '}
+            <strong>Enter</strong> to start or try again.
           </p>
         </div>
 
