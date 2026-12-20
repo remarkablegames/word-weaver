@@ -79,6 +79,42 @@ describe('useGameKeyboard', () => {
     expect(handlers.onNewLetters).toHaveBeenCalledTimes(1);
   });
 
+  it('moves focus off a control when typing so Enter submits', () => {
+    renderHook(() => {
+      useGameKeyboard({ ...handlers });
+    });
+
+    const button = document.createElement('button');
+    document.body.append(button);
+    button.focus();
+    expect(button).toHaveFocus();
+
+    const letterEvent = dispatchKey({ key: 'c' }, button);
+    expect(letterEvent.defaultPrevented).toBe(true);
+    expect(handlers.onLetter).toHaveBeenCalledWith('c');
+    expect(button).not.toHaveFocus();
+
+    const enterEvent = dispatchKey({ key: 'Enter' }, document.body);
+    expect(enterEvent.defaultPrevented).toBe(true);
+    expect(handlers.onSubmit).toHaveBeenCalledTimes(1);
+
+    button.focus();
+    dispatchKey({ key: 'Backspace' }, button);
+    expect(button).not.toHaveFocus();
+
+    button.focus();
+    dispatchKey({ key: 'Escape' }, button);
+    expect(button).not.toHaveFocus();
+
+    const tile = document.createElement('button');
+    tile.setAttribute('data-letter-tile', '');
+    document.body.append(tile);
+    tile.focus();
+    dispatchKey({ key: 'd' }, tile);
+    expect(tile).toHaveFocus();
+    expect(handlers.onLetter).toHaveBeenCalledWith('d');
+  });
+
   it('ignores unrelated keys and repeated actions', () => {
     renderHook(() => {
       useGameKeyboard({ ...handlers });

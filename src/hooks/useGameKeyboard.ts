@@ -34,6 +34,16 @@ function isLetterTile(target: EventTarget | null) {
   );
 }
 
+function blurNonTileControl(target: EventTarget | null) {
+  if (
+    target instanceof HTMLElement &&
+    isInteractiveTarget(target) &&
+    !isLetterTile(target)
+  ) {
+    target.blur();
+  }
+}
+
 export function useGameKeyboard({
   disabled = false,
   onBackspace,
@@ -80,6 +90,7 @@ export function useGameKeyboard({
 
       if (event.key === 'Backspace') {
         event.preventDefault();
+        blurNonTileControl(target);
         onBackspace();
         return;
       }
@@ -100,6 +111,7 @@ export function useGameKeyboard({
 
       if (event.key === 'Escape') {
         event.preventDefault();
+        blurNonTileControl(target);
 
         if (!event.repeat) {
           onClear();
@@ -110,6 +122,7 @@ export function useGameKeyboard({
 
       if (event.key.length === 1 && /^[a-z]$/i.test(event.key)) {
         event.preventDefault();
+        blurNonTileControl(target);
 
         if (!event.repeat) {
           onLetter(event.key.toLowerCase());

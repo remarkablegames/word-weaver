@@ -138,6 +138,23 @@ describe('App', () => {
     expect(loadGameBest()).toBe(4);
   });
 
+  it('adds a word after a button was focused', async () => {
+    const user = userEvent.setup();
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    render(<App />);
+
+    await user.click(screen.getByRole('button', { name: 'Start game' }));
+
+    const shuffleButton = screen.getByRole('button', { name: 'Shuffle' });
+    await user.click(shuffleButton);
+    expect(shuffleButton).toHaveFocus();
+
+    await user.keyboard('cold{Enter}');
+
+    expect(screen.getByText('Woven! COLD: +2 points, +3s.')).toBeVisible();
+    expect(shuffleButton).not.toHaveFocus();
+  });
+
   it('retries on a fresh random puzzle and keeps a previous best', async () => {
     const user = userEvent.setup();
     vi.spyOn(Math, 'random').mockReturnValue(0);
